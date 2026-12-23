@@ -1,0 +1,1064 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage{array}
+\usepackage{booktabs}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage[hidelinks]{hyperref}
+\usepackage[capitalise]{cleveref}
+\setlength{\emergencystretch}{1.6em}
+\hypersetup{pdftitle={The height of the planar continuous solid-on-solid surface above a hard wall},
+  pdfauthor={Yitzchak Shmalo}}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{remark}[theorem]{Remark}
+\crefname{theorem}{Theorem}{Theorems}
+\crefname{lemma}{Lemma}{Lemmas}
+\crefname{proposition}{Proposition}{Propositions}
+\crefname{corollary}{Corollary}{Corollaries}
+\crefname{remark}{Remark}{Remarks}
+\crefname{section}{Section}{Sections}
+\crefname{table}{Table}{Tables}
+
+\newcommand{\PP}{\mathbb P}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\ZZ}{\mathbb Z}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\Pp}{\mathbf P^+}
+\newcommand{\Ep}{\mathbf E^+}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\dive}{\operatorname{div}}
+\newcommand{\curl}{\operatorname{curl}}
+\newcommand{\rot}{\nabla^{\perp}}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\cV}{\mathcal V}
+\newcommand{\cG}{\mathcal G}
+\newcommand{\Ha}{\mathcal H_a}
+\newcommand{\Hr}{\mathcal H_r}
+\newcommand{\free}{\mathrm{fr}}
+\newcommand{\Jinf}{\widehat{\jmath}}
+\newcommand{\levels}{i_*}
+\newcommand{\rh}{\widehat r}
+\newcommand{\Pjoint}{\mathsf P_r}
+\newcommand{\Ejoint}{\mathsf E_r}
+\newcommand{\Int}{\operatorname{int}}
+
+\title{The height of the planar continuous solid-on-solid surface above a hard wall}
+\author{Yitzchak Shmalo\thanks{Einstein Institute of Mathematics and the Rachel and Selim Benin School of
+Computer Science and Engineering, The Hebrew University of Jerusalem, Jerusalem, Israel. Work done while in research partnership with Axia (BRAG Research Partnership).}}
+\date{December 22, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The continuous solid-on-solid model on $\ZZ^2$ has real heights and bond energy $\beta|\varphi_x-\varphi_y|$. We take zero boundary values outside a box $D$ and condition the surface to be nonnegative on $[-N,N]^2$, where $D$ contains a buffer around the wall of width proportional to $N$ and has diameter of order $N$. We prove that at every site of the wall $\beta\varphi_x/\log N$ converges in $L^1$ to $h_2=\frac12+2g$, where $g=1/(2\pi a_*)$ and $a_*$ is the homogenized conductivity of the random conductances in the Gaussian mixture representation of the model. The same constant is the limit of $\beta\max_{[-N,N]^2}\varphi/\log N$ for the free surface. This proves a formula conjectured in an earlier paper of the author, where the height was known to be of order $\log N$, and where the formula was expected for $g\le\frac14$; we show that $g\le3/(4\pi)<\frac14$. A finite computation in exact arithmetic and a trial flow give $0.68791\le h_2\le0.86255$. The question goes back to Velenik's survey on random interfaces.
+\end{abstract}
+
+\noindent\emph{2020 Mathematics Subject Classification.} 60K35, 82B41, 82B24, 60G70, 35B27.
+
+\noindent\emph{Keywords.} Solid-on-solid model, entropic repulsion, hard wall, gradient field, random conductances, homogenization, maximum of a random field.
+
+\section{Introduction}\label{sec:intro}
+
+\subsection{The question}
+For $R\ge0$ let $B_R=[-R,R]^2\cap\ZZ^2$. For a finite set $D\subset\ZZ^2$ let $E(D)$ be the set of nearest-neighbour edges of $\ZZ^2$ with at least one endpoint in $D$. The continuous solid-on-solid (SOS) model in $D$ with zero boundary values and inverse temperature $\beta>0$ is the probability measure
+\begin{equation}\label{eq:model}
+ \mu_D^\beta(\dd\varphi)=\frac1{Z_D^\beta}\exp\Big(-\beta\sum_{\{x,y\}\in E(D)}|\varphi_x-\varphi_y|\Big)\prod_{x\in D}\dd\varphi_x,\qquad \varphi=0\text{ off }D,
+\end{equation}
+on real heights. For $W\subset D$ let $A_W=\{\varphi_x\ge0\text{ for all }x\in W\}$ and let $\Pp_{D,W}=\mu_D^\beta(\,\cdot\mid A_W)$, with expectation $\Ep_{D,W}$. The set $W$ is a hard wall. Conditioning on $A_W$ pushes the surface up, because a surface near height $0$ would have to give up its downward fluctuations. This is called entropic repulsion, and the question is how high the surface goes.
+
+Velenik's survey \cite{Vel06} describes what is known for interactions $V(\varphi_x-\varphi_y)$. For the Gaussian interaction, Bolthausen, Deuschel and Zeitouni \cite{BDZ95} found the height above a wall of side $N$ in dimension $d\ge3$, of order $\sqrt{\log N}$ and with its constant; Deuschel \cite{Deu96} and Deuschel and Giacomin \cite{DG99} refined this. In dimension two Bolthausen, Deuschel and Giacomin \cite[Theorems 2 and 4]{BDG01} showed that the height is of order $\log N$, again with the constant, and agrees to first order with the maximum of the free field. For uniformly strictly convex interactions the orders are the same \cite{DG00}. Velenik then asks for such results when $V$ is not uniformly strictly convex, and in particular for $V(x)=|x|$ \cite[Open Problem 5]{Vel06}.
+
+For $V(x)=|x|$ the paper \cite{Shm26} gave an answer. In dimension $d\ge3$ the height at every site of the wall is $(1+o(1))(\log N)/(d\beta)$ \cite[Theorem 1.1]{Shm26}. In dimension two it is of order $\log N$, with lower coefficient $\frac12$ \cite[Theorem 1.4]{Shm26}, but the constant was not found. The first of the open problems in \cite{Shm26} asks whether $\beta\varphi_x/\log N$ converges in probability to a constant $h_2$, and whether
+\begin{equation}\label{eq:conj}
+ h_2=\tfrac12+2g\ \text{ if }g\le\tfrac14,\qquad h_2=2\sqrt g\ \text{ if }g>\tfrac14,\qquad g=\frac1{2\pi a_*},
+\end{equation}
+where $a_*$ is the conductivity in the scaling limit of the model. That the scaling limit is a multiple of the Gaussian free field is a theorem of Armstrong and Wu \cite[Theorem 1.1]{AW23}. We answer both questions.
+
+\subsection{Results}
+The law of $\beta\varphi$ under $\mu^\beta_D$ and under $\Pp_{D,W}$ does not depend on $\beta$. From now on $\beta=1$ and $\mu_D=\mu^1_D$; for other $\beta$ replace $\varphi$ by $\beta\varphi$.
+
+The constant $a_*$ is defined as follows. The density $\frac12e^{-|s|}$ is a mixture of centred Gaussian densities whose variance is exponential of rate $\frac12$ \cite{AM74}. This gives a joint law of the heights $\varphi$ and of positive variables $r_e$, $e\in E(D)$, under which $\varphi$ is, given $r$, a Gaussian field with conductances $a_e=1/r_e$. The $r_e$ are not independent. As $D$ increases to $\ZZ^2$ their law converges to a stationary ergodic law $\PP$ (\cref{lem:limit,lem:conc}). We let $a_*$ be the homogenized conductivity of $(a_e)$ under $\PP$. It is defined by the variational formula \eqref{eq:astar} in \cref{sec:hom}, and \cref{prop:clt} shows that it is the constant in the scaling limit. Put
+\[
+ r_*=\frac1{a_*},\qquad g=\frac1{2\pi a_*}=\frac{r_*}{2\pi},\qquad h_2=\frac12+2g=\frac12+\frac{r_*}\pi .
+\]
+
+\begin{theorem}\label{thm:wall}
+Let $\eta>0$.
+\begin{enumerate}
+\item[(i)] For every $\varepsilon>0$, $\ \displaystyle\lim_{N\to\infty}\ \sup_{D}\ \max_{x\in B_N}\ \Pp_{D,B_N}\big(\varphi_x<(h_2-\varepsilon)\log N\big)=0$, where the supremum is over all finite sets $D\supset B_{N+\lceil\eta N\rceil}$.
+\item[(ii)] For every $K>1+\eta$, with the supremum over all $D$ such that $B_{N+\lceil\eta N\rceil}\subset D\subset B_{KN}$,
+\[
+ \lim_{N\to\infty}\ \sup_{D}\ \max_{x\in B_N}\ \Ep_{D,B_N}\Big|\frac{\varphi_x}{\log N}-h_2\Big|=0 .
+\]
+\end{enumerate}
+\end{theorem}
+
+The convergence in (ii) holds at the corners of the wall as well as at its centre. The next result says where the constant lies. In particular the first case of \eqref{eq:conj} is the one that occurs.
+
+\begin{theorem}\label{thm:const}
+\begin{enumerate}
+\item[(i)] $\frac12\le r_*\le\frac32$, that is, $\frac1{4\pi}\le g\le\frac3{4\pi}<\frac14$.
+\item[(ii)] $0.59033\le r_*\le1.13897$, and hence $0.68791\le h_2\le0.86255$.
+\end{enumerate}
+\end{theorem}
+
+The numbers in (ii) come from a rational lower bound computed in exact arithmetic and from the closed expression \eqref{eq:closed} for the upper bound. A simulation described in \cref{rem:mc} suggests $h_2\approx0.771$; it is not used in any proof.
+
+As in the Gaussian case, the height above the wall is the height of the free maximum.
+
+\begin{theorem}\label{thm:max}
+Under $\mu_{B_n}$, $\ (\log n)^{-1}\max_{x\in B_n}\varphi_x\to h_2$ in $L^1$ as $n\to\infty$.
+\end{theorem}
+
+Behind these theorems is the behaviour of the height at one site of the free surface.
+
+\begin{theorem}\label{thm:site}
+\begin{enumerate}
+\item[(i)] $\Var_{\mu_{B_n}}(\varphi_0)/\log n\to g$.
+\item[(ii)] For every real $\lambda$ with $|\lambda|<4$, $\ (\log n)^{-1}\log\EE_{\mu_{B_n}}e^{\lambda\varphi_0}\to g\lambda^2/2$.
+\item[(iii)] For every $t>0$, $\mu_{B_n}(\varphi_0\ge t\log n)=n^{-I(t)+o(1)}$, where $I(t)=t^2/(2g)$ for $t\le4g$ and $I(t)=4t-8g$ for $t\ge4g$.
+\end{enumerate}
+\end{theorem}
+
+The number $4$ is the number of neighbours of a site: given the other heights, the density of $\varphi_0$ decays like $e^{-4|s|}$. The function $I$ is convex and continuously differentiable. The constant $h_2$ solves $I(h_2)=2$: as $g<\frac14$, the solution $2\sqrt g$ of $t^2/(2g)=2$ exceeds $4g$ and is not admissible, and $4t-8g=2$ gives $t=\frac12+2g$. This is the first moment prediction for the maximum of $n^{2+o(1)}$ sites. A high point is therefore reached in two ways at once: the Gaussian field at large scales contributes $4g\log n$, and the last $(\frac12-2g)\log n$ is a jump of a single height over its four neighbours. For the Gaussian free field, and for uniformly convex interactions, there is no such jump.
+
+In the normalization of \cite[(1)]{Vel06}, with inverse temperature $\beta_{\rm src}$ and a nearest-neighbour kernel with holding probability $p(0)$, one has $\beta=\beta_{\rm src}(1-p(0))/4$, so the height is $(1+o(1))\,4h_2\log N/(\beta_{\rm src}(1-p(0)))$.
+
+\subsection{Related work}
+The use of random conductances for this model follows Brydges and Spencer \cite{BS12} and Armstrong and Wu \cite{AW23}. Homogenization of random coefficients goes back to Papanicolaou and Varadhan \cite{PV81}; see Biskup \cite{Bis11} for a survey of random conductance models. Biskup and Spohn \cite{BSp11} used such a coupling for potentials that are mixtures of Gaussians with the precision in a compact subset of $(0,\infty)$, and proved that every ergodic gradient Gibbs measure of zero tilt scales to a Gaussian free field. Here the conductances are neither bounded above nor bounded away from $0$. The marked clusters that we use to deal with the large ones, and the coordinates that are constant on them, are a device of \cite{AW23}, which was also used in \cite{Shm26}. The integer-valued SOS model behaves differently at low temperature: there the surface is rigid, and its height above a wall is $\lfloor(4\beta)^{-1}\log N\rfloor$ up to an additive constant \cite{BEF86,CLMST14}. For $|\nabla\varphi|^p$ with integer heights see \cite{CMT17,LMS16}. Caputo and Velenik \cite{CV00} studied the continuous SOS surface above a wall that attracts it: in every dimension the density of pinned sites is zero when the attraction is weak, so that there is a wetting transition.
+
+The first order of the maximum of a planar gradient field with uniformly convex interaction was found by Belius and Wu \cite{BW20}, and tightness around a centring was proved by Wu and Zeitouni \cite{WZ19} along subsequences and by Schweiger, Wu and Zeitouni \cite{SWZ26} in general. Schweiger and Zeitouni \cite{SZ24} treat the maximum of log-correlated Gaussian fields in random environments. The interaction $|x|$ has no second derivative at $0$ and no strict convexity elsewhere, and $h_2$ is not of the Gaussian form $2\sqrt g$. For the planar Gaussian free field on a scaled domain, Fels, Louidor and Ma \cite[Theorem 1.1]{FLM26} proved that the mean height above a wall in the bulk lies between $m_N-C\log^*N$ and $m_N+C$. Here $m_N$ is the centring of the free maximum, which contains a term of order $\log\log N$, and $\log^*$ is the iterated logarithm. Chiarini and Pasqui \cite{CP25} study repulsion for Gaussian fields in random environments in $d\ge3$, with bounded conductances that do not depend on the field. For uniformly elliptic random conductances in $d\ge3$, Chiarini and Nitzschner \cite{ChiNit21} bounded the probability that a level set disconnects a scaled compact set from the boundary of a larger box; the bounds involve a homogenized capacity.
+
+\subsection{The idea of the proof}
+\emph{The environment.} We need the averages of local functions of $r$ over boxes of side $(\log n)^{12}$ to be close to their means, up to an exceptional probability smaller than $e^{-C\log^2n}$, because $e^{-C\log^2n}$ is the probability of positivity. The law of $r$ satisfies the Fortuin--Kasteleyn--Ginibre (FKG) inequality, and in a square it lies between the laws with free and with grounded boundary. The expected sums of $r_e$ for these two laws differ by a boundary term that can be computed from the scaling of the partition function. This gives uniqueness of the limit $\PP$ and exponential concentration, uniformly in the enclosing box (\cref{sec:res}).
+
+\emph{Homogenization.} We define $a_*$ through stationary potential fields and $r_*$ through stationary flows and show that $a_*r_*=1$, by a div-curl argument that does not need the flow to be integrable. Trial fields that nearly attain the two infima are put into the logarithmic voltage and into the current that measures the angle seen from the origin. These bound the variance of $\varphi_0$ given $r$ from both sides. For exponential moments up to the critical value $4$ it matters that the current through each of the four edges at the origin is exactly $\frac14$ (\cref{sec:hom,sec:site}).
+
+\emph{High points.} In a square of side $m$ we choose sites at which all four resistances are at least $(\frac12-2g)\log m$. There are about $m^{1+4g}$ of them, by a Bernoulli comparison. We arrange some of them in a tree with finitely many scales and compare the Gaussian field given $r$ with a branching sum, using the Sudakov--Fernique inequality. Given $r$, the expected maximum over the square is at least $(h_2-\varepsilon)\log m$ (\cref{sec:block}).
+
+\emph{The wall.} The upper bound follows from a union bound, a comparison of outer domains and an FKG argument, both from \cite{Shm26} (\cref{sec:upper}). For the lower bound we divide the wall into squares of side $n^\alpha$ with $\alpha<1$ close to $1$. The probability of positivity is $e^{-O(\log^2n)}$, so for most of the $n^{2-2\alpha}$ squares conditioning on positivity inside the square is almost free. In such a square the average height has to exceed the maximum found above. This gives the height in the interior of the wall in terms of the conditional means given $r$, and the argument of \cite{Shm26}, which carries a bulk estimate to every site of the wall, applies with the new constant (\cref{sec:lower}).
+
+\emph{Bounds for $h_2$.} The lower bound compares the variance of $\varphi_0$ with the density at $0$ of a gradient, which is monotone in the domain and can be computed for a small rectangle. For the upper bound we split $r_e$ into a $\chi^2_1$ variable $Y_e$ and an independent part, and use a flow that depends on the independent variables $Y_e$ only (\cref{sec:const}).
+
+\Cref{sec:clt} identifies $a_*$ with the constant in the scaling limit. The lemmas and theorems quoted from \cite{Shm26} are used as stated there. Constants $c,C>0$ may change from line to line.
+
+\section{The law of the resistances}\label{sec:res}
+
+\subsection{The Gaussian mixture}
+Let $G$ be a finite connected multigraph without loops, with vertex set $V\cup\{\partial\}$ and edge set $E$. The field with energy $\sum_{e\in E}|\nabla_e\varphi|$ and $\varphi_\partial=0$ is the $\varphi$-marginal of the probability measure proportional to
+\begin{equation}\label{eq:mix}
+ \prod_{e\in E}\frac{e^{-(\nabla_e\varphi)^2/(2r_e)}}{\sqrt{2\pi r_e}}\,\tfrac12e^{-r_e/2}\,\dd r_e\prod_{v\in V}\dd\varphi_v ,
+\end{equation}
+because $\frac12e^{-|s|}=\int_0^\infty(2\pi r)^{-1/2}e^{-s^2/(2r)}\frac12e^{-r/2}\dd r$. Here $\nabla_e\varphi$ is the difference of $\varphi$ along $e$ in a fixed orientation. We call $r_e$ the resistance and $a_e=1/r_e$ the conductance of $e$, and write $\rho_G$ for the law of $r=(r_e)_{e\in E}$. For finite $D\subset\ZZ^2$ let $G_D$ be the graph with vertex set $D\cup\{\partial\}$ and edge set $E(D)$ in which all sites off $D$ are identified with $\partial$. Its field has law $\mu_D$, and we write $\rho_D=\rho_{G_D}$. The following facts are \cite[Lemma 2.3]{Shm26}.
+
+\begin{lemma}\label{lem:mix}
+Let $W\subset V$ and condition the law \eqref{eq:mix} on $\{\varphi\ge0\text{ on }W\}$.
+\begin{enumerate}
+\item[(i)] Given $r$, $\varphi$ is the centred Gaussian vector with energy $\frac12\sum_ea_e(\nabla_e\varphi)^2$, conditioned on $\{\varphi\ge0\text{ on }W\}$.
+\item[(ii)] Given $\varphi$, the $r_e$ are independent, and $r_e$ has density proportional to $r^{-1/2}e^{-s^2/(2r)-r/2}$ with $s=\nabla_e\varphi$. This law increases stochastically with $|s|$ and is the $\chi^2_1$ law for $s=0$.
+\item[(iii)] If $W=\emptyset$, the density of $r$ is proportional to $w(r)\prod_e\frac12e^{-r_e/2}$ with $w(r)=\big[\sum_T\prod_{e\notin T}r_e\big]^{-1/2}$, where $T$ runs over the spanning trees of $G$.
+\end{enumerate}
+\end{lemma}
+
+Given $r$, the variance of a linear functional $\langle b,\varphi\rangle=\sum_vb_v\varphi_v$ of the free field in $D$ has two variational descriptions, Dirichlet's and Thomson's principle \cite[Section 2.4]{LP16}:
+\begin{equation}\label{eq:var}
+ \Var(\langle b,\varphi\rangle\mid r)=\sup_v\frac{\langle b,v\rangle^2}{\sum_ea_e(\nabla_ev)^2}=\min_j\sum_er_ej_e^2 .
+\end{equation}
+The supremum is over functions $v\ne0$ on $\ZZ^2$ that vanish off $D$, and the minimum is over all functions $j$ on $E(D)$ with $\sum_ej_e\nabla_ev=\langle b,v\rangle$ for all such $v$.
+
+\subsection{Monotonicity}
+
+\begin{lemma}\label{lem:mono}
+\begin{enumerate}
+\item[(i)] Let $r$ have law $\rho_G$. For $e\in E$ let $\gamma_e\in[0,\infty)$ be the effective conductance between the endpoints of $e$ in $G\setminus e$, a function of the other resistances ($\gamma_e=0$ if $e$ is a bridge). Given the other resistances, $r_e$ has density proportional to $(1+\gamma_es)^{-1/2}e^{-s/2}$. This law decreases stochastically in $\gamma_e$ and lies between the $\chi^2_1$ law and the exponential law of rate $\frac12$.
+\item[(ii)] $\rho_G$ satisfies the FKG inequality. It is dominated by the law $\pi$ under which the $r_e$ are independent exponential variables of rate $\frac12$.
+\item[(iii)] For $U\subset\ZZ^2$ let $E^\circ(U)$ be the set of edges with both endpoints in $U$. Let $U_1,\dots,U_k\subset D$ be disjoint, finite and connected. Under $\rho_D$, conditionally on the other resistances, the law of $(r_e)_{e\in\bigcup_iE^\circ(U_i)}$ is dominated by $\bigotimes_i\rho^\free_{U_i}$, where $\rho^\free_U$ is the law of the resistances of the graph $(U,E^\circ(U))$, with one vertex of $U$ in the role of $\partial$.
+\item[(iv)] Let $F_1,\dots,F_k\subset D$ be finite sets such that $E(F_1),\dots,E(F_k)$ are disjoint. Under $\rho_D$, conditionally on the other resistances, the law of $(r_e)_{e\in\bigcup_iE(F_i)}$ dominates $\bigotimes_i\rho_{F_i}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Write $\sum_T\prod_{f\notin T}r_f=r_eP+Q$, where $P$ collects the trees without $e$ and $Q$ those with $e$. By the matrix-tree theorem $P/Q=\gamma_e$. This gives the density in (i), and
+\begin{equation}\label{eq:score}
+ \partial_{r_e}\log w=-\frac{\gamma_e}{2(1+\gamma_er_e)} ,
+\end{equation}
+which decreases in $\gamma_e$. The likelihood ratio of the law in (i) to the $\chi^2_1$ law is proportional to $(s/(1+\gamma_es))^{1/2}$, which is increasing, and that to the exponential law is decreasing. By Rayleigh's monotonicity $\gamma_e$ is decreasing in every other resistance, so \eqref{eq:score} is increasing in the other resistances. Hence $\log w$ is supermodular and FKG holds \cite{FKG71}. Since $w$ is decreasing in each variable, $\rho_G$ is dominated by $\pi$.
+
+For (iii) and (iv) we use Holley's criterion \cite{Hol74} in differential form: if one of two log-densities is supermodular and $\partial_e\log f_1\le\partial_e\log f_2$ pointwise for each $e$, then $f_1$ is dominated by $f_2$. Conditionally on the other resistances, the derivative of the log-density of $\rho_D$ in $r_e$ is $-\frac12$ plus \eqref{eq:score}. Let $e\in E^\circ(U_i)$. Deleting all edges outside $E^\circ(U_i)$ lowers $\gamma_e$, and the resulting value is the one for $\rho^\free_{U_i}$. This proves (iii). Let $e\in E(F_i)$. Identifying all vertices outside $F_i$ with $\partial$ raises $\gamma_e$, and the resulting value is the one for $\rho_{F_i}$, since all edges outside $E(F_i)$ become loops. This proves (iv).
+\end{proof}
+
+The second input is a formula for the expected sum of the resistances. The density in \cref{lem:mix}(ii) gives
+\begin{equation}\label{eq:condmean}
+ \EE[r_e\mid\varphi]=1+|\nabla_e\varphi| ,
+\end{equation}
+since $\int_0^\infty r^{-1/2}e^{-s^2/(2r)-\theta r}\dd r=\sqrt{\pi/\theta}\,e^{-|s|\sqrt{2\theta}}$, and minus the logarithmic derivative at $\theta=\frac12$ is $1+|s|$.
+
+\begin{lemma}\label{lem:energy}
+Let $U$ be a square with $B\times B$ sites, $B\ge3$, and let $\Int U$ be the set of its sites with four neighbours in $U$. Then
+\[
+ \sum_{e\in E^\circ(U)}\EE_{\rho_U^\free}r_e=|E^\circ(U)|+B^2-1,\qquad\sum_{e\in E(\Int U)}\EE_{\rho_{\Int U}}r_e=|E(\Int U)|+(B-2)^2,
+\]
+every difference $\EE_{\rho_U^\free}r_e-\EE_{\rho_{\Int U}}r_e$, $e\in E(\Int U)$, is nonnegative, and the sum of these differences is at most $4B-5$.
+\end{lemma}
+
+\begin{proof}
+If a field with $\mathfrak m$ free heights has energy $t\sum_e|\nabla_e\varphi|$, scaling shows that its partition function is a multiple of $t^{-\mathfrak m}$. Differentiating the logarithm at $t=1$ gives $\EE\sum_e|\nabla_e\varphi|=\mathfrak m$. With \eqref{eq:condmean} this proves the two identities, since $\mathfrak m=B^2-1$ for the first field and $\mathfrak m=(B-2)^2$ for the second. The argument for \cref{lem:mono}(iv), applied in the graph $(U,E^\circ(U))$, shows that $\rho^\free_U$ dominates $\rho_{\Int U}$ on $E(\Int U)$, so the differences are nonnegative. The edges of $E^\circ(U)\setminus E(\Int U)$ have mean at least $1$ under $\rho^\free_U$, so the sum of the differences is at most $B^2-1-(B-2)^2=4B-5$.
+\end{proof}
+
+\subsection{The stationary limit and concentration}
+Let $E(\ZZ^2)$ be the set of all edges, let $\Omega=(0,\infty)^{E(\ZZ^2)}$, and let $\tau_x$, $x\in\ZZ^2$, act on $\Omega$ by $(\tau_xr)_e=r_{e+x}$. Let $e_1,e_2$ be the unit vectors.
+
+\begin{lemma}\label{lem:limit}
+As $D\uparrow\ZZ^2$, the laws $\rho_D$ converge locally weakly to a law $\PP$ on $\Omega$. This law is invariant under the translations and symmetries of $\ZZ^2$. Each $r_e$ has no atoms, $\EE r_e=\frac32$, and $\PP$ is dominated by the product $\pi$ of exponential laws of rate $\frac12$.
+\end{lemma}
+
+\begin{proof}
+By \cref{lem:mono} and its proof, on a fixed finite set of edges the laws $\rho_{\Int B_k}$ increase and the laws $\rho^\free_{B_k}$ decrease in $k$, and for $D\supset B_k$ the law $\rho_D$ lies between them. Let $\delta_k(e)\ge0$ be the difference of the means of $r_e$ under $\rho^\free_{B_k}$ and $\rho_{\Int B_k}$. Let $e'$ be an edge in $B_{\lfloor k/2\rfloor}$ parallel to $e$, and translate $B_k$ so that $e'$ is moved to $e$. If $k$ is large, the translate lies in $B_{2k}$, so $\delta_{2k}(e)\le\delta_k(e')$. Averaging over $e'$ and using \cref{lem:energy}, $\delta_{2k}(e)\le Ck/k^2\to0$. Two stochastically ordered laws on $\RR^m$ whose coordinates have the same finite means are equal, so both sequences have the same limit $\PP$, and $\rho_D\to\PP$. The limit does not depend on the centre of the boxes, and it inherits the symmetries and the domination by $\pi$. By \cref{lem:mono}(i) the conditional density $f$ of $r_e$ given the other resistances is decreasing, so $f(s)\le1/s$, and in the limit there are no atoms in $(0,\infty)$. There is none at $0$ either, since by the same lemma $\rho_D(r_e<t)\le\Pr(\chi^2_1<t)$. By symmetry $\EE r_e$ is the same for all $e$. Averaging over $E(\Int B_k)$ and using \cref{lem:energy} with $|E^\circ(B_k)|\sim2(2k+1)^2$ gives $\EE r_e=1+\frac12$.
+\end{proof}
+
+A \emph{local} function on $\Omega$ is one that depends on finitely many coordinates. For a square $T$ and a function $f$ on $\Omega$ write $\langle f\rangle_T=|T|^{-1}\sum_{x\in T}f(\tau_xr)$.
+
+\begin{lemma}\label{lem:conc}
+Let $F$ be a finite set of edges and choose $R$ such that all endpoints of edges of $F$ lie in $B_R$. Let $f$ be a function of $(r_e)_{e\in F}$ that is continuous $\PP$-almost surely and satisfies $|f(r)|\le C_f(1+\sum_{e\in F}r_e)$. For every $\varepsilon>0$ there are $c>0$ and $L_0$ such that, for all squares $T$ of side $L\ge L_0$ and all finite $D\supset T+B_R$,
+\[
+ \rho_D\big(|\langle f\rangle_T-\EE f|>\varepsilon\big)\le e^{-cL^2} .
+\]
+Moreover $\PP$ is ergodic under translations.
+\end{lemma}
+
+\begin{proof}
+\emph{Step 1: $f$ bounded and increasing.} The average $\langle f\rangle_T$ depends on edges with both endpoints in $T+B_R\subset D$ only. Pack $T$ with disjoint translates $U_1,U_2,\dots\subset T$ of $B_k$, up to a part of size $C_kL$. Sites within distance $R+1$ of the boundary of some $U_i$ form at most a fraction $C_R/k$ of $T$. The remaining sites of $U_i$ contribute $\Sigma_i$, a bounded increasing function of the resistances in $E(\Int U_i)$. By \cref{lem:mono}(iii),(iv), $\sum_i\Sigma_i$ lies stochastically between two sums of independent variables, with the laws of $\Sigma_i$ under $\rho_{\Int U_i}$ and under $\rho^\free_{U_i}$. Both means, divided by $|U_i|$, tend to $\EE f$ as $k\to\infty$. Indeed, let $m>R+1$ and $x+B_m\subset\Int U_i$. By the arguments for \cref{lem:mono}(iii),(iv), on the edges of $x+F$ both laws lie between $\rho_{\Int(x+B_m)}$ and $\rho^\free_{x+B_m}$. So both means of $f(\tau_xr)$ lie between the means of $f$ under $\rho_{\Int B_m}$ and under $\rho^\free_{B_m}$, and these tend to $\EE f$ as $m\to\infty$, since $f$ is continuous $\PP$-almost surely. The other sites of $U_i$ are a fraction at most $Cm/k$. Fix $k$ large and apply Hoeffding's inequality \cite{Hoe63}.
+
+\emph{Step 2: $f$ bounded.} The set of bounded local functions that satisfy the claim for all $\varepsilon$ is a linear space. If for every $\delta>0$ there are $f_1\le f\le f_2$ in this set with $\EE(f_2-f_1)<\delta$, then $f$ is in it. \phantomsection\label{def:cutoff}Suppose first that $f$ is a Lipschitz function of the variables $r_e\wedge M$, $e\in F$, for some cutoff $M<\infty$. Then $f+C\sum_{e\in F}(r_e\wedge M)$ is increasing for large $C$, so $f$ is in the set by Step 1. Suppose next that $f$ is Lipschitz and bounded by $b$, and compare it with $f$ evaluated at $(r_e\wedge M)_e$. The difference is at most $2b\min\{1,(\max_Fr_e-M+1)_+\}$, a bounded increasing continuous function whose mean is small if $M$ is large. Finally, if $f$ is bounded and almost surely continuous, the functions $f_k(r)=\inf_s(f(s)+k|r-s|)$ are Lipschitz and increase to a limit that equals $f$ at the continuity points of $f$, and similarly from above.
+
+\emph{Step 3.} The function $\Sigma=\sum_{x\in T}\sum_{e\in F}(r_{e+x}-k)_+$ is increasing, so under $\rho_D$ it is dominated by its law under $\pi$. In $\Sigma$ each of at most $|F||T|$ edges occurs at most $|F|$ times, hence $\EE_\pi e^{\Sigma/(4|F|)}\le(\EE_\pi e^{(r_e-k)_+/4})^{|F||T|}$. The number in brackets tends to $1$ as $k\to\infty$. By Markov's inequality, for every $\delta>0$ we have $\rho_D(\Sigma>\delta|T|)\le e^{-cL^2}$ if $k=k(\delta)$ is large. Take $\delta=\varepsilon/(3C_f)$, and $k$ so large that also $C_f\sum_{e\in F}\EE(r_e-k)_+\le\varepsilon/3$, which is possible since $\EE r_e=\frac32$. Since $(|f|-k')_+\le C_f\sum_{e\in F}(r_e-k)_+$ for $k'=C_f(1+|F|k)$, the claim for $f$ follows from Step 2 applied to $(f\wedge k')\vee(-k')$ with $\varepsilon/3$.
+
+\emph{Ergodicity.} Letting $D\uparrow\ZZ^2$, the same bound holds under $\PP$, so $\langle f\rangle_{B_L}\to\EE f$ almost surely for bounded continuous local functions $f$. These functions are dense in $L^1(\PP)$, hence every invariant function is constant.
+\end{proof}
+
+\subsection{Marked edges}
+Fix $\bar a=200$. An edge is \emph{marked} if $a_e>\bar a$, that is, $r_e<1/\bar a$. Since $\Pr(\chi^2_1<t)\le(2t/\pi)^{1/2}$, \cref{lem:mono}(i) shows that the set of marked edges is dominated, under $\rho_D$ and under $\PP$, by a random set $\omega$ which contains each edge independently with probability at most $\frac1{16}$. For a site $x$ let $\mathcal C(x)$ be the cluster of marked edges that contains $x$, and $\kappa(x)=\min\{k:\mathcal C(x)\subset x+B_k\}$. Under $\rho_D$ the edges outside $E(D)$ carry no resistance, and we count them as not marked. Counting self-avoiding paths,
+\begin{equation}\label{eq:kappa}
+ \rho_D(\kappa(x)\ge k)\le4^{-k},\qquad\PP(\kappa(x)\ge k)\le4^{-k} .
+\end{equation}
+
+\section{Homogenization}\label{sec:hom}
+
+For a function $\psi$ on $\Omega$ write $\psi(x)=\psi(\tau_xr)$. A vector field is a pair $F=(F_1,F_2)$ of functions on $\Omega$, and $F_k(x)$ is attached to the edge $\{x,x+e_k\}$. Write $a_k,r_k$ for the conductance and the resistance of $\{0,e_k\}$. Put
+\begin{align*}
+ \nabla_k\psi(x)&=\psi(x+e_k)-\psi(x), & \rot s(x)&=\big(s(x)-s(x-e_2),\ s(x-e_1)-s(x)\big),\\
+ (\dive J)(x)&=\sum_k\big(J_k(x-e_k)-J_k(x)\big), & (\curl G)(x)&=G_1(x)+G_2(x+e_1)-G_1(x+e_2)-G_2(x).
+\end{align*}
+For finitely supported functions $\sum_xJ\cdot\nabla\psi=\sum_x\psi\dive J$ and $\sum_xG\cdot\rot s=\sum_xs\curl G$, and by stationarity the same identities hold for expectations, whenever all terms are integrable. Moreover $\dive\rot=0$ and $\curl\nabla=0$. We think of $s(x)$ as attached to the face with lower left corner $x$. Let
+\[
+ \Ha=\{G:\ \EE\textstyle\sum_ka_kG_k^2<\infty\},\qquad\Hr=\{J:\ \EE\textstyle\sum_kr_kJ_k^2<\infty\}.
+\]
+The product $\langle J,G\rangle=\EE\sum_kJ_kG_k$ is finite for $J\in\Hr$ and $G\in\Ha$, and $G\mapsto aG$ is an isometry from $\Ha$ onto $\Hr$. As all moments of $r_k$ are finite, H\"older's inequality gives $\EE|G|^{3/2}<\infty$ for $G\in\Ha$. A field $J\in\Hr$ need not be integrable, since the conductances have heavy tails.
+
+Let $\xi^k(x)$ be the average of the coordinate $y_k$ over $y\in\mathcal C(x)$. The function $\xi^k(x)-x_k$ is stationary with all moments, so $\nabla\xi^k$ is stationary with mean $e_k$. It vanishes on marked edges and
+\begin{equation}\label{eq:lift}
+ |\nabla_j\xi^k(x)|\le1+\kappa(x)+\kappa(x+e_j),
+\end{equation}
+so $\nabla\xi^k\in\Ha$. Let $\cV$ be the linear span of the functions $\psi\cdot\one\{a_e\le M\text{ for the four edges }e\text{ at }0\}$ with $\psi$ bounded, continuous and local and $M<\infty$. If $v\in\cV$ then $\nabla v$ is bounded and vanishes on the edges with $a_e>M_v$, for some $M_v$, so $\nabla v\in\Ha$. Let $\cS$ be the set of bounded continuous local functions. For $p,q\in\RR^2$ define
+\begin{equation}\label{eq:astar}
+ a_*|p|^2=\inf_{v\in\cV}\EE\sum_ka_k\big(p\cdot\nabla_k\xi+\nabla_kv\big)^2,\qquad
+ r_*|q|^2=\inf_{s\in\cS}\EE\sum_kr_k\big(q_k+(\rot s)_k\big)^2 ,
+\end{equation}
+where $p\cdot\nabla\xi=p_1\nabla\xi^1+p_2\nabla\xi^2$. The infima are quadratic forms in $p$ and $q$. They are invariant under the symmetries of the square, because $\PP$, $\cV$, $\cS$ and the clusters are, and so they are multiples of $|p|^2$ and $|q|^2$. The choice $s=0$ and \cref{lem:limit} give
+\begin{equation}\label{eq:32}
+ r_*\le\EE r_e=\tfrac32 .
+\end{equation}
+
+\begin{proposition}\label{prop:dual}
+$0<a_*<\infty$ and $r_*=1/a_*$. If $G\in\Ha$ and $\curl G=0$ almost surely, then $\EE\sum_ka_kG_k^2\ge a_*|\EE G|^2$.
+\end{proposition}
+
+The second statement shows that $a_*$ does not depend on the threshold $\bar a$ or on the choice of the functions $\xi^k$: any other choice with $\nabla\xi^k\in\Ha$ of mean $e_k$ gives curl-free fields in $\Ha$ with mean $p$, and so an infimum at least as large, and the roles can be exchanged.
+
+\begin{lemma}\label{lem:divcurl}
+Let $J\in\Hr$ satisfy $\langle J,\nabla v\rangle=0$ for all $v\in\cV$, and put $q(J)=(\langle J,\nabla\xi^1\rangle,\langle J,\nabla\xi^2\rangle)$. Then $\dive J=0$ almost surely, and $\langle J,G\rangle=q(J)\cdot\EE G$ for all $G\in\Ha$ with $\curl G=0$.
+\end{lemma}
+
+\begin{proof}
+Let $v=\psi\one_M$, where $\one_M$ is the indicator that the four edges at $0$ have $a_e\le M$. On an edge with $a_e\le M$ we have $|J_k|\le M^{1/2}r_k^{1/2}|J_k|$, so $\one_M\dive J$ is integrable. Hence $0=\langle J,\nabla v\rangle=\EE[\psi\one_M\dive J]$ for all bounded continuous local $\psi$, and $\one_M\dive J=0$ almost surely. Let $M\to\infty$.
+
+Let $G\in\Ha$ be curl-free and $G'=G-\sum_k(\EE G_k)\nabla\xi^k$. This is a curl-free field in $\Ha$ with mean zero, and we have to show $\langle J,G'\rangle=0$. For almost every $r$ there is a function $\Psi$ on $\ZZ^2$ with $\nabla\Psi=G'(\cdot)$ and $\Psi(0)=0$. Let $\Psi_n(z)=n^{-1}(\Psi(nz)-c_n)$ on $[-2,2]^2$, with bilinear interpolation between lattice points and with $c_n$ chosen so that $\Psi_n$ has mean zero. By the ergodic theorem, almost surely, $\int|\nabla\Psi_n|^{3/2}$ is bounded and $\int_Q\nabla\Psi_n\to0$ for every rational rectangle $Q$. So $\nabla\Psi_n\to0$ weakly in $L^{3/2}$, and by the Rellich--Kondrachov theorem \cite[Theorem 7.26]{GT01} $\Psi_n\to0$ in $L^4$, since $4$ is less than the Sobolev exponent $6$ of $\frac32$ in dimension two. Hence
+\begin{equation}\label{eq:sublin}
+ n^{-2}\sum_{x\in B_{2n}}\Big(\frac{|\Psi(x)-c_n|}n\Big)^4\to0\qquad\text{almost surely.}
+\end{equation}
+Let $\chi_n:\ZZ^2\to[0,1]$ equal $1$ on $B_n$ and $0$ off $B_{3n/2}$, with $|\chi_n(x)-\chi_n(y)|\le Cn^{-1}|x-y|$, and let $\zeta(x)=\min_{\mathcal C(x)}\chi_n$. By \eqref{eq:kappa} and the Borel--Cantelli lemma, $\kappa\le\log^2n$ on $B_{2n}$ for all large $n$. The function $\zeta$ vanishes off $B_{3n/2}$, is constant on marked clusters, and satisfies $|\nabla_j\zeta(x)|\le Cn^{-1}(1+\kappa(x)+\kappa(x+e_j))$. Since $\dive J=0$ and $\zeta(\Psi-c_n)$ has finite support,
+\[
+ 0=\sum_xJ\cdot\nabla\big(\zeta(\Psi-c_n)\big)=\sum_{x,j}\zeta(x+e_j)J_j(x)G'_j(x)+\sum_{x,j}(\Psi(x)-c_n)J_j(x)\nabla_j\zeta(x) .
+\]
+In the last sum only unmarked edges contribute, and there $|J_j|\le\bar a^{1/2}r_j^{1/2}|J_j|$. By H\"older's inequality with exponents $2,4,4$, that sum divided by $n^2$ is at most
+\[
+ C\Big(n^{-2}\sum_{B_{2n}}\sum_jr_jJ_j^2\Big)^{1/2}\Big(n^{-2}\sum_{B_{2n}}\frac{|\Psi-c_n|^4}{n^4}\Big)^{1/4}\Big(n^{-2}\sum_{B_{2n}}(1+\kappa)^4\Big)^{1/4}\to0 .
+\]
+In the first sum we may replace $\zeta(x+e_j)$ by $\chi_n(x)$ with an error $C(\log^2n)/n$, and $J\cdot G'$ is integrable. By the ergodic theorem the first sum divided by $n^2$ is $\langle J,G'\rangle\,n^{-2}\sum_x\chi_n(x)+o(1)$. So $\langle J,G'\rangle=0$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{prop:dual}]
+Clearly $a_*<\infty$. Let $G^p$ be the limit in $\Ha$ of a minimizing sequence for the first infimum in \eqref{eq:astar}. The limit exists since $\Ha$ is a Hilbert space, it depends linearly on $p$, and it is curl-free with mean $p$, because convergence in $\Ha$ implies convergence in $L^{3/2}$. The field $J^p=aG^p$ satisfies $\langle J^p,\nabla v\rangle=0$ for $v\in\cV$, and $q(J^p)\cdot p'=\langle J^p,G^{p'}\rangle=a_*p\cdot p'$ by polarization. So $q(J^p)=a_*p$. If $G\in\Ha$ is curl-free with mean $p$, then $\langle J^p,G-G^p\rangle=0$ by \cref{lem:divcurl}, hence $\EE\sum_ka_kG_k^2\ge\EE\sum_ka_k(G^p_k)^2=a_*|p|^2$. This is the second statement. By Cauchy--Schwarz $p_k^2=(\EE G^p_k)^2\le\EE[a_k(G^p_k)^2]\,\EE r_k$, and summing over $k$ gives $a_*\ge\frac23$.
+
+Let $J$ be the limit in $\Hr$ of a minimizing sequence $q+\rot s_i$ for the second infimum. Bounded divergence-free fields satisfy the hypothesis of \cref{lem:divcurl}, so $J$ does. If $s\in\cS$ then $\langle\rot s,\nabla\xi^k\rangle=\EE[s\curl\nabla\xi^k]=0$, so $q(q+\rot s_i)=q$ and, by continuity, $q(J)=q$. The field $rJ\in\Ha$ satisfies $0=\langle\rot s,rJ\rangle=\EE[s\curl(rJ)]$ for all $s\in\cS$, and $rJ$ is integrable, so $\curl(rJ)=0$. Let $p=\EE[rJ]$. For $q'\in\RR^2$ with minimizer $J'$ we have $r_*q\cdot q'=\langle J',rJ\rangle=q'\cdot p$ by \cref{lem:divcurl}, so $p=r_*q$. Finally compute $\langle J^{p'},rJ\rangle=\langle J,G^{p'}\rangle$ in two ways with \cref{lem:divcurl}. The left side is $q(J^{p'})\cdot p=a_*r_*\,p'\cdot q$, and the right side is $q\cdot p'$. Hence $a_*r_*=1$.
+\end{proof}
+
+\section{Voltages, currents and the height at one site}\label{sec:site}
+
+\subsection{Good environments}
+Let $0<\varepsilon<1$. By \eqref{eq:astar} and \cref{prop:dual} there are $v_1,v_2\in\cV$ and $s_1,s_2\in\cS$ such that the functions
+\begin{align*}
+ Q^a_{kl}&=\sum_ja_j(\nabla_j\xi^k+\nabla_jv_k)(\nabla_j\xi^l+\nabla_jv_l),\\
+ Q^r_{kl}&=\sum_jr_j\big(\delta_{jk}+(\rot s_k)_j\big)\big(\delta_{jl}+(\rot s_l)_j\big)
+\end{align*}
+satisfy $|\EE Q^a_{kl}-a_*\delta_{kl}|\le\varepsilon$ and $|\EE Q^r_{kl}-r_*\delta_{kl}|\le\varepsilon$ for $k,l\in\{1,2\}$. We fix such a choice for each $\varepsilon$. Let
+\[
+ \ell=\ell_n=\lceil(\log n)^{12}\rceil,\qquad r_0=r_0(n)=\lceil(\log n)^{30}\rceil .
+\]
+For $\Lambda\subset\ZZ^2$ and finite $D$ with $\Lambda+B_\ell\subset D$ let $\cG_{n,\varepsilon}(\Lambda)$ be the event that
+\begin{enumerate}
+\item[(a)] $r_e\le\log^3n$ for all edges $e$ with both endpoints in $\Lambda+B_\ell$, and $\kappa(x)\le\log^3n$ for all $x\in\Lambda+B_2$;
+\item[(b)] $|\langle Q^a_{kl}\rangle_T-a_*\delta_{kl}|\le2\varepsilon$ and $|\langle Q^r_{kl}\rangle_T-r_*\delta_{kl}|\le2\varepsilon$ for all squares $T\subset\Lambda$ of side $\ell$ and all $k,l$.
+\end{enumerate}
+
+\begin{lemma}\label{lem:good}
+For every $C_0$ and $\varepsilon$ there is $n_0$ such that $\rho_D(\cG_{n,\varepsilon}(\Lambda)^c)\le\exp(-(\log n)^{5/2})$ for all $n\ge n_0$, all $\Lambda$ with $|\Lambda|\le n^{C_0}$ and all finite $D\supset\Lambda+B_\ell$.
+\end{lemma}
+
+\begin{proof}
+For (a) use $\rho_D(r_e>u)\le e^{-u/2}$, \eqref{eq:kappa} and a union bound. The function $Q^r_{kl}$ satisfies the hypotheses of \cref{lem:conc} with some $R=R_\varepsilon$. For large $n$ we have $R_\varepsilon\le\ell$, hence $T+B_{R_\varepsilon}\subset\Lambda+B_\ell\subset D$ for each $T\subset\Lambda$, and the lemma gives failure probability $e^{-c\ell^2}$ for each $T$.
+
+The function $Q^a_{kl}$ is not local. By \eqref{eq:lift} and the definition of $\cV$, the products in it vanish unless $a_j$ is at most a constant depending on $\varepsilon$, and $|Q^a_{kl}|\le C_\varepsilon\Theta^2$, where $\Theta(x)=1+\kappa(x)+\kappa(x+e_1)+\kappa(x+e_2)$. For fixed $M$ the function $Q^a_{kl}\one\{\Theta\le M\}$ is bounded and local, and it is continuous $\PP$-almost surely, since $r_e$ has no atoms. So \cref{lem:conc} applies to it in the same way, with accuracy $\varepsilon/4$, and for $M$ large its mean is within $\varepsilon/4$ of $\EE Q^a_{kl}$. It remains to show that $\langle\Theta^2\one\{\Theta>M\}\rangle_T\le\varepsilon/(4C_\varepsilon)$ with large probability. This is an increasing function of the set of marked edges, so we may replace that set by the independent set $\omega$. Up to probability $n^{C}4^{-\log^3n}$ all values of $\kappa$ are at most $\log^3n$, and then $\Theta^2\one\{\Theta>M\}$ at $x$ is a function of $\omega$ in $x+B_{\log^3n+2}$, bounded by $C\log^6n$. Split $T$ into $C\log^6n$ classes of sites at mutual distance more than $2\log^3n+4$. The values in one class are independent, and there are at least $c\ell^2/\log^6n$ of them. For $M$ large the mean is at most $\varepsilon/(8C_\varepsilon)$, and Hoeffding's inequality bounds the probability that the average over one class is twice as large by
+\[
+ \exp\Big(-c\,\frac{\ell^2}{\log^6n}\cdot\frac1{\log^{12}n}\Big)\le\exp(-c\log^6n) .
+\]
+A union bound over the classes and over the at most $n^{C}$ squares $T$ completes the proof.
+\end{proof}
+
+\subsection{A voltage}
+We write $|x|$ for the Euclidean norm.
+
+\begin{lemma}\label{lem:volt}
+Let $0<g'<g$ and $\alpha_0>0$. There are $\varepsilon>0$ and $n_0$ such that for $n\ge n_0$ the following holds on $\cG_{n,\varepsilon}(\Lambda)$. For all $z$ and $R$ with $n^{\alpha_0}\le R\le n$ and $z+B_R\subset\Lambda$ there is a function $v$ on $\ZZ^2$ with $v(y)=1$ if $|y-z|\le r_0$, $v(y)=0$ if $|y-z|\ge R$, and
+\[
+ \sum_ea_e(\nabla_ev)^2\le\frac1{g'\log R} .
+\]
+\end{lemma}
+
+\begin{proof}
+Let $z=0$. Let $H:\RR\to[0,1]$ be smooth and nonincreasing with $H=1$ on $(-\infty,\varepsilon]$, $H=0$ on $[1-\varepsilon,\infty)$ and $\int(H')^2\le1+C\varepsilon$. Put
+\[
+ w(x)=H\Big(\frac{\log(|x|/2r_0)}{\log(R/4r_0)}\Big) .
+\]
+Then $w=1$ for $|x|\le2r_0$, $w=0$ for $|x|\ge R/2$, the first and second derivatives of $w$ are at most $C_\varepsilon(|x|\log R)^{-1}$ and $C_\varepsilon(|x|^2\log R)^{-1}$, and
+\begin{equation}\label{eq:wenergy}
+ \sum_{x\in\ZZ^2}|\nabla w(x)|^2=(1+o(1))\frac{2\pi}{\log(R/4r_0)}\int(H')^2\le(1+C\varepsilon+o(1))\frac{2\pi}{\log R} ,
+\end{equation}
+where $\nabla w=(\partial_1w,\partial_2w)$ is the gradient on $\RR^2$. Let $\widehat w(x)$ be the average of $w$ over $\mathcal C(x)$, and
+\[
+ v(x)=\widehat w(x)+\sum_k\partial_kw(x)\,v_k(\tau_xr) .
+\]
+By (a) the clusters have radius at most $\log^3n$, so $v=1$ on $\{|x|\le r_0\}$ and $v=0$ on $\{|x|\ge R\}$. Taylor's formula at $x$ for the values of $w$ on $\mathcal C(x)$ and $\mathcal C(x+e_j)$ gives
+\begin{equation}\label{eq:vgrad}
+ \nabla_jv(x)=\sum_k\partial_kw(x)\big(\nabla_j\xi^k(x)+\nabla_jv_k(x)\big)+O\Big(\frac{\log^6n}{|x|^2\log R}\Big),
+\end{equation}
+where the implied constant depends on $\varepsilon$. Moreover $\nabla_jv(x)=0$ if $a_j(x)$ exceeds a constant $M_\varepsilon$: then the edge is marked, so $\widehat w$ and $\xi^k$ take the same value at its endpoints, and $v_k$ vanishes at both. So the error in \eqref{eq:vgrad} is present only on edges of conductance at most $M_\varepsilon$, and only for $|x|\ge r_0$. The first term of \eqref{eq:vgrad} is $O(\log^3n/(|x|\log R))$ on such edges. Hence
+\[
+ \sum_ea_e(\nabla_ev)^2=\sum_x\sum_{k,l}\partial_kw(x)\partial_lw(x)Q^a_{kl}(x)+O\Big(\sum_{|x|\ge r_0}\frac{\log^{12}n}{|x|^3\log^2R}\Big),
+\]
+and the error is $O(\log^{12}n/r_0)=o(1/\log n)$. Divide the plane into squares $T$ of side $\ell$. Those that meet the support of $\nabla w$ lie in $B_R\subset\Lambda$. On such a square $\partial_kw\partial_lw$ varies by at most $C\ell|x|^{-3}\log^{-2}R$, while $|Q^a_{kl}|\le C\log^6n$ by (a). Replacing $\partial_kw\partial_lw$ by its value at one site of $T$ therefore changes the sum by at most $C\ell\log^6n/r_0=o(1/\log n)$. After the replacement (b) applies, and
+\[
+ \sum_ea_e(\nabla_ev)^2\le(a_*+4\varepsilon)\sum_x|\nabla w(x)|^2+o\Big(\frac1{\log n}\Big)\le(1+C\varepsilon+o(1))\frac{2\pi a_*}{\log R}
+\]
+by \eqref{eq:wenergy}. Since $2\pi a_*=1/g<1/g'$, the claim holds if $\varepsilon$ is small and $n$ is large.
+\end{proof}
+
+\subsection{The angular current}
+Let $j$ be the following function on the edges of $\ZZ^2$. The edge $\{x,x+e_k\}$ is crossed by the dual edge, a segment of length $1$ centred at $x+\frac12e_k$. Let $-j_k(x)$ be the angle, divided by $2\pi$, under which this segment is seen from the origin, with the sign of the flux of the field $y/|y|^2$ in the direction $e_k$. The total angle around a unit square that does not contain the origin is zero, so $\dive j=\delta_0$, and hence $\sum_ej_e\nabla_ev=v(0)$ for every finitely supported $v$. The dual edges that bound the unit square centred at $0$ are seen at a right angle, and all others at a smaller angle. Thus
+\begin{equation}\label{eq:angular}
+ |j_e|\le\tfrac14,\qquad j_k(x)=\Jinf_k(x)+O(|x|^{-2}),\qquad\Jinf(x)=-\frac x{2\pi|x|^2},
+\end{equation}
+and $|j_e|=\frac14$ exactly for the four edges at $0$.
+
+\begin{lemma}\label{lem:current}
+\begin{enumerate}
+\item[(i)] For every finite $D$ containing $0$, $\Var(\varphi_0\mid r)\le\sum_{e\in E(D)}r_ej_e^2$, and $\sum_{e\in E(B_n)}j_e^2\le C\log n$ for $n\ge2$.
+\item[(ii)] Let $D=B_n$ and $g''>g$. There are $\varepsilon>0$, $C$, $n_0$ and, for $n\ge n_0$, a deterministic function $\bar\jmath$ on $E(B_n)$ with $0\le\bar\jmath\le\frac14$ and $\sum_e\bar\jmath_e^{\,2}\le C\log\log n$, such that on $\cG_{n,\varepsilon}(B_{\lfloor4n/5\rfloor})$
+\[
+ \Var(\varphi_0\mid r)\le g''\log n+\sum_er_e\bar\jmath_e^{\,2} .
+\]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) is Thomson's principle in \eqref{eq:var} and \eqref{eq:angular}. For (ii) let $\chi$ be a smooth radial function with $\chi=0$ for $|x|\le r_0$ and for $|x|\ge\frac34n$, $\chi=1$ for $2r_0\le|x|\le\frac12n$ and $|\nabla\chi|\le C/|x|$. Put
+\[
+ j'=j+\rot\sigma,\qquad\sigma(x)=\chi(x)\sum_k\Jinf_k(x)s_k(\tau_xr) .
+\]
+Since $\dive\rot=0$, $j'$ is admissible in \eqref{eq:var}. The derivatives of $\chi \Jinf_k$ are $O(|x|^{-2})$ and the $s_k$ are bounded, so
+\begin{equation}\label{eq:jprime}
+ j'_j(x)=\sum_k\Jinf_k(x)\big(\delta_{jk}+(\rot s_k)_j(x)\big)+O(|x|^{-2})\qquad(2r_0+1\le|x|\le\tfrac12n-1).
+\end{equation}
+Let $\bar\jmath$ be $|j|$ on the edges with $|x|<r_0-1$, let $\bar\jmath=|j|+C|x|^{-1}$ on the other edges for which \eqref{eq:jprime} is not claimed, with $C$ so large that $|j'|\le\bar\jmath$ there, and let $\bar\jmath=0$ on the remaining edges. If $n$ is large, $\bar\jmath\le\frac14$ by \eqref{eq:angular}. The sum of $|x|^{-2}$ over $1\le|x|\le2r_0+1$ and over $\frac12n-1\le|x|\le2n$ is $O(\log r_0)=O(\log\log n)$. On the edges in \eqref{eq:jprime},
+\[
+ \sum r_e(j'_e)^2\le\sum_x\sum_{k,l}\Jinf_k(x)\Jinf_l(x)Q^r_{kl}(x)+C\log^3n\sum_{|x|\ge r_0}|x|^{-3} ,
+\]
+and the last term is $o(1)$. As in the proof of \cref{lem:volt} we divide the plane into squares $T$ of side $\ell$. On $T$ the products $\Jinf_k\Jinf_l$ vary by at most $C\ell|x|^{-3}$ and $|Q^r_{kl}|\le C\log^3n$, so replacing them by constants costs $O(\ell\log^3n/r_0)=o(1)$. By (b) the sum is at most
+\[
+ (r_*+4\varepsilon)\sum_{r_0\le|x|\le n}|\Jinf(x)|^2+o(1)\le(r_*+4\varepsilon)\frac{\log n}{2\pi}+C .
+\]
+As $r_*/(2\pi)=g<g''$, the claim holds for small $\varepsilon$ and large $n$.
+\end{proof}
+
+\subsection{Proof of Theorem \ref{thm:site}}
+Let $V=\Var(\varphi_0\mid r)$ for $D=B_n$, so that $\EE e^{\lambda\varphi_0}=\EE e^{\lambda^2V/2}$. Let $g'<g<g''$, let $\varepsilon$ be as in \cref{lem:volt,lem:current}, and $\cG=\cG_{n,\varepsilon}(B_{\lfloor4n/5\rfloor})$.
+
+\emph{Lower bounds for $V$.} On $\cG$, \eqref{eq:var} and \cref{lem:volt} with $z=0$ and $R=\lfloor n/2\rfloor$ give $V\ge g'\log R$. Hence $\liminf\EE V/\log n\ge g'$ and $\liminf(\log n)^{-1}\log\EE e^{\lambda\varphi_0}\ge g'\lambda^2/2$.
+
+\emph{Upper bounds.} Let $|\lambda|<4$. On $\cG$ use \cref{lem:current}(ii). The function $\exp(\frac{\lambda^2}2\sum_er_e\bar\jmath_e^{\,2})$ is increasing in $r$, so its mean is at most its mean under $\pi$, which is
+\[
+ \prod_e(1-\lambda^2\bar\jmath_e^{\,2})^{-1}\le\exp\Big(C_\lambda\sum_e\bar\jmath_e^{\,2}\Big)\le(\log n)^{C'_\lambda},
+\]
+because $\lambda^2\bar\jmath_e^{\,2}\le\lambda^2/16<1$. So $\EE[e^{\lambda^2V/2};\cG]\le n^{\lambda^2g''/2}(\log n)^{C'_\lambda}$. Choose $\theta>1$ with $\theta\lambda^2<16$. By H\"older's inequality, \cref{lem:current}(i) and \cref{lem:good},
+\[
+ \EE[e^{\lambda^2V/2};\cG^c]\le\Big(\prod_{e\in E(B_n)}(1-\theta\lambda^2j_e^2)^{-1}\Big)^{1/\theta}\rho_{B_n}(\cG^c)^{1-1/\theta}\le n^{C''_\lambda}\exp\big(-(1-\tfrac1\theta)(\log n)^{5/2}\big)\to0 .
+\]
+This proves (ii). In the same way $\EE[V;\cG]\le g''\log n+C\log\log n$, and $\EE[V;\cG^c]\to0$ by Cauchy--Schwarz, since $\EE V^2\le\EE_\pi(\sum r_ej_e^2)^2\le C\log^2n$. This proves (i).
+
+\emph{Tails.} By (ii) and Markov's inequality $\mu_{B_n}(\varphi_0\ge t\log n)\le n^{-\lambda t+g\lambda^2/2+o(1)}$ for $0<\lambda<4$. If $t<4g$ take $\lambda=t/g$, and if $t\ge4g$ let $\lambda\uparrow4$. This is the upper bound in (iii). On $\cG$, $\varphi_0$ is given $r$ a centred Gaussian variable of variance at least $g'\log\lfloor n/2\rfloor$, so $\mu_{B_n}(\varphi_0\ge t\log n)\ge n^{-t^2/(2g')+o(1)}$, which gives the lower bound for $t\le4g$. Given the other heights, $\varphi_0$ has a density proportional to $e^{-F}$ with $F(u)=\sum_{y\sim0}|u-\varphi_y|$, and $F(u+w)\le F(u)+4w$ for $w\ge0$. Hence $\mu_{B_n}(\varphi_0\ge u+w)\ge e^{-4w}\mu_{B_n}(\varphi_0\ge u)$. With $u=4g\log n$ and $w=(t-4g)\log n$ this gives the lower bound $n^{-4(t-4g)-8g+o(1)}$ for $t\ge4g$. \qed
+
+\section{The maximum over a square}\label{sec:block}
+
+Put $b=\frac12-2g$. By \eqref{eq:32}, $g\le3/(4\pi)<\frac14$, so $b>0$. A square of side $m$ is a translate of $[0,m]^2\cap\ZZ^2$.
+
+\begin{proposition}\label{prop:block}
+Let $0<\alpha\le1$, $\varepsilon>0$ and $C_0<\infty$. There is $n_0$ such that for $n\ge n_0$, for all $\Lambda$ with $|\Lambda|\le n^{C_0}$ and all finite $D\supset\Lambda+B_{\ell_n}$, the following holds with $\rho_D$-probability at least $1-\exp(-(\log n)^{9/4})$. Let $B\subset\Lambda$ be any square of side $m=\lfloor n^\alpha\rfloor$, $B'$ the concentric square of side $\lfloor m/2\rfloor$ or $\lfloor m/2\rfloor+1$, and $\Int B\subset D'\subset D$. Let $Z$ be the centred Gaussian field on $D'$ with conductances $a_e=1/r_e$, $e\in E(D')$, and $Z=0$ off $D'$. Then
+\[
+ \EE\Big[\max_{x\in B'}Z_x\,\Big|\,r\Big]\ge(h_2-\varepsilon)\log m .
+\]
+\end{proposition}
+
+\begin{proof}
+\emph{Parameters.} For $\lambda=4$, $s=b$ and $\bar v=g+\frac b4$ one has
+\[
+ 2(1-s)-\tfrac12\lambda^2\bar v=2-4b-8g=0,\qquad\lambda\bar v=4g+b=h_2 .
+\]
+Decrease $\lambda$ slightly below $4$. Then $2(1-b)-\frac12\lambda^2(g+\frac b4)>0$. By continuity we can choose $s\in(b,1)$, $g'\in(0,g)$ and an integer ${\levels}$, with $\Delta=(1-s)/{\levels}$, such that for
+\[
+ \bar v=g'(1-\Delta)+\tfrac b4
+\]
+we have
+\begin{equation}\label{eq:param}
+ 2(1-s)-\tfrac12\lambda^2\bar v>0,\qquad\lambda\bar v>h_2-\tfrac\varepsilon2,\qquad\tfrac12\lambda^2g'<2 .
+\end{equation}
+The last inequality holds because $8g<2$. Let $g'<\hat g<g$.
+
+\emph{The event.} Let $\varepsilon_1$ be the $\varepsilon$ that \cref{lem:volt} gives for $\hat g$ and $\alpha_0=\alpha s/2$. We require $\cG_{n,\varepsilon_1}(\Lambda)$. Call a site $y$ a \emph{star} if $r_e\ge b\log m$ for the four edges at $y$. We also require that every square of side $\lfloor m^s\rfloor$ in $\Lambda$ contains a star. By \cref{lem:mono}(i) each $r_e$ is, given the others, at least as large as a $\chi^2_1$ variable, and $\Pr(\chi^2_1\ge u)\ge cu^{-1/2}e^{-u/2}$ for $u\ge1$. Sites with coordinates divisible by $3$ have disjoint sets of edges, so the stars among them dominate independent events of probability $q_m\ge cm^{-2b}(\log m)^{-2}$. The probability that a given square of side $\lfloor m^s\rfloor$ contains no star is at most $\exp(-cm^{2s-2b}(\log m)^{-2})$, and $s>b$. With \cref{lem:good} the whole event fails with probability at most $\exp(-(\log n)^{9/4})$ for large $n$. The rest of the proof is on this event, with $r$ fixed.
+
+\emph{A tree of stars.} Let $\ell_0=\lfloor m/2\rfloor$ and $\ell_i=\lfloor m^{1-i\Delta}\rfloor$ for $1\le i\le {\levels}$, so $\ell_{\levels}=\lfloor m^s\rfloor$. The root is a square of side $\ell_0$ in $B'$. Inside each square of level $i-1$ we choose $M=\lfloor cm^{2\Delta}\rfloor$ squares of side $\ell_i$ whose lower left corners lie on a grid of spacing $10\ell_i$; these are its children, of level $i$. In each square of level ${\levels}$ we choose a star. A leaf is a sequence $(k_1,\dots,k_{\levels})\in\{1,\dots,M\}^{\levels}$, and we write $y$ for the corresponding star.
+
+Let $y\ne y'$ be the stars of two leaves whose sequences first differ at the index $i$. We claim that for large $m$
+\begin{equation}\label{eq:metric}
+ \Var(Z_y-Z_{y'})\ge2\Big(g'(1-i\Delta)+\frac b4\Big)\log m .
+\end{equation}
+Let $v_y$ be the function of \cref{lem:volt} with $z=y$ and $R=\ell_i$, and let $\delta_y$ be the indicator of $y$. Since $|y-y'|\ge9\ell_i$, the functions $v_y,\delta_y$ on one side and $v_{y'},\delta_{y'}$ on the other side have gradients on disjoint sets of edges. They vanish off $\Int B$, because $B'$ has distance at least $\frac m4-2>\ell_1$ from the complement of $B$. The gradients of $v_y$ and $\delta_y$ also live on disjoint sets of edges, as $v_y=1$ within distance $r_0$ of $y$. The energy of $v_y$ is at most $\mathcal E_1=(\hat g\log\ell_i)^{-1}$, and that of $\delta_y$ is at most $\mathcal E_2=4/(b\log m)$ since $y$ is a star. For $f=\mathcal E_1^{-1}(v_y-v_{y'})+\mathcal E_2^{-1}(\delta_y-\delta_{y'})$ we have $f(y)-f(y')=2(\mathcal E_1^{-1}+\mathcal E_2^{-1})$ and energy at most $2(\mathcal E_1^{-1}+\mathcal E_2^{-1})$. By \eqref{eq:var} in $D'$,
+\[
+ \Var(Z_y-Z_{y'})\ge2\big(\mathcal E_1^{-1}+\mathcal E_2^{-1}\big)=2\hat g\log\ell_i+\tfrac b2\log m ,
+\]
+which implies \eqref{eq:metric}, since $\hat g>g'$ and $1-i\Delta\ge s>0$.
+
+\emph{Comparison with a branching sum.} For $1\le i\le {\levels}$ and $k_1,\dots,k_i\le M$ let $X_{k_1\dots k_i}$ be independent centred Gaussian variables. Let those of level $i\le {\levels}-1$ have variance $g'\Delta\log m$, and let those of level ${\levels}$, which sit on the last edges of the tree, have variance $(g's+\frac b4)\log m$. Put $Y_{k_1\dots k_{\levels}}=\sum_{i=1}^{\levels}X_{k_1\dots k_i}$. For two leaves that first differ at the index $i$,
+\[
+ \Var(Y-Y')=2\Big(g'({\levels}-i)\Delta+g's+\frac b4\Big)\log m=2\Big(g'(1-i\Delta)+\frac b4\Big)\log m ,
+\]
+since $s+{\levels}\Delta=1$. By \eqref{eq:metric} and the Sudakov--Fernique inequality \cite{Fer75,Vit00}, $\EE\max_{B'}Z\ge\EE\max Y$.
+
+\emph{The maximum of the branching sum.} Call a vertex of level $i$ good if on the path from the root to it every variable $X$ is at least $\lambda$ times its variance. A centred Gaussian variable of variance $\sigma^2\ge1$ is at least $\lambda\sigma^2$ with probability at least $c\sigma^{-1}e^{-\lambda^2\sigma^2/2}$. Let $\mathcal N_i$ be the number of good vertices of level $i$, with $\mathcal N_0=1$. Given the levels up to $i-1$, $\mathcal N_i$ is binomial with $\mathcal N_{i-1}M$ trials. For $i\le {\levels}-1$ the success probability is $m^{-\lambda^2g'\Delta/2+o(1)}$, and $M=m^{2\Delta+o(1)}$. So by the last inequality in \eqref{eq:param} and Chebyshev's inequality, with probability tending to $1$,
+\[
+ \mathcal N_{{\levels}-1}\ge m^{({\levels}-1)\Delta(2-\lambda^2g'/2)+o(1)} .
+\]
+The mean of $\mathcal N_{\levels}$ given this event is then at least $m^{u+o(1)}$ with
+\[
+ u=2{\levels}\Delta-\tfrac12\lambda^2\Big(g'({\levels}-1)\Delta+g's+\frac b4\Big)=2(1-s)-\tfrac12\lambda^2\bar v>0 ,
+\]
+so $\mathcal N_{\levels}\ge1$ with probability tending to $1$. For a good leaf $Y\ge\lambda\bar v\log m$. As $\EE\min(Y_0,0)\ge-C(\log m)^{1/2}$ for one fixed leaf $Y_0$,
+\[
+ \EE\max Y\ge(1-o(1))\lambda\bar v\log m-C(\log m)^{1/2}\ge(h_2-\varepsilon)\log m
+\]
+for large $m$, by \eqref{eq:param}. All estimates are uniform in $B$, $D'$ and $r$ on the event.
+\end{proof}
+
+\section{The free maximum and the upper bound above the wall}\label{sec:upper}
+
+We use two comparison results from \cite{Shm26}. The first compares outer domains. It rests on the FKG lattice condition for $|\varphi|$ of Lammers and Ott \cite[Theorem 2.8 for integer heights, Theorem 6.3 for real heights]{LO23}, which covers convex even potentials $V$ whose second derivative on $(0,\infty)$ is nonincreasing, and so covers $V(s)=|s|$. If $D_0\subset D_1$ are finite, then the law of $(|\varphi_x|)_{x\in D_0}$ under $\mu_{D_0}$ is stochastically dominated by its law under $\mu_{D_1}$ \cite[Lemma 2.8]{Shm26}. The second is the FKG inequality for $\mu_D$ and for $\Pp_{D,W}$ \cite[Lemma 2.1]{Shm26}.
+
+Let $N\ge1$, $K\ge1$, $D\subset B_{KN}$ and $x\in B_N\cap D$. Then $D\subset x+B_{2KN}$, and for $u\ge0$
+\begin{equation}\label{eq:folded}
+ \mu_D(|\varphi_x|\ge u)\le2\mu_{B_{2KN}}(\varphi_0\ge u) .
+\end{equation}
+
+\begin{proof}[Proof of \cref{thm:max}]
+Let $\varepsilon>0$. Since $h_2>4g$, $I(h_2+\varepsilon)=2+4\varepsilon$. By \eqref{eq:folded} with $N=n$, $K=1$ and \cref{thm:site}(iii),
+\[
+ \mu_{B_n}\Big(\max_{B_n}\varphi\ge(h_2+\varepsilon)\log n\Big)\le n^{2-(2+4\varepsilon)+o(1)}\to0 .
+\]
+\Cref{thm:site}(ii) with $\lambda=3$ gives in the same way $\mu_{B_n}(\max\varphi\ge u)\le n^Ce^{-3u}$ for $u\ge0$, and $\max\varphi\ge\varphi_0$ with $\EE\varphi_0^2\le C\log n$. So the variables $(\log n)^{-1}\max\varphi$ are uniformly integrable, and it remains to show that $\max\varphi\ge(h_2-2\varepsilon)\log n$ with probability tending to $1$.
+
+Apply \cref{prop:block} with $\alpha=1$, $D=D'=B_n$ and a square $B$ of side $n$ centred near $0$. With probability tending to $1$ the resistances are such that $\EE[\max_{B_n}\varphi\mid r]\ge(h_2-\varepsilon)\log n$. By \cref{lem:current}(i), translated to $x$, $\Var(\varphi_x\mid r)\le\sum_er_e(j_e^x)^2$, where $j^x$ is $j$ shifted by $x$. Under $\pi$, $\EE_\pi\exp(\sum_er_e(j^x_e)^2)=\prod_e(1-2(j^x_e)^2)^{-1}\le n^C$, so with probability tending to $1$ all these variances are at most $C\log n$. Given $r$, the variance of the maximum is at most the largest of the variances, by the Gaussian Poincar\'e inequality. Chebyshev's inequality completes the proof.
+\end{proof}
+
+\begin{proposition}\label{prop:upper}
+Let $K>1$ and $\varepsilon>0$. Then
+\[
+ \lim_{N\to\infty}\sup_{B_N\subset D\subset B_{KN}}\max_{x\in B_N}\ \Ep_{D,B_N}\Big(\frac{\varphi_x}{\log N}-h_2-\varepsilon\Big)_+=0 .
+\]
+\end{proposition}
+
+\begin{proof}
+Let $h_0=(h_2+\varepsilon)\log N$. By \eqref{eq:folded}, \cref{thm:site}(iii) and a union bound, $\mu_D(\varphi\ge-h_0\text{ on }B_N)\ge1-N^{-4\varepsilon+o(1)}\ge\frac12$ for large $N$. By \cite[Lemma 2.1(iii)]{Shm26}, raising the boundary values off $D$ from $0$ to $h_0$ increases the law of $\varphi$ given $A_{B_N}$ stochastically. With boundary values $h_0$ the field is $h_0+\varphi$ with $\varphi$ of law $\mu_D$, so
+\[
+ \Pp_{D,B_N}(\varphi_x>h_0+u)\le\frac{\mu_D(\varphi_x>u)}{\mu_D(\varphi\ge-h_0\text{ on }B_N)}\le2\mu_D(\varphi_x>u)\qquad(u\ge0).
+\]
+Integrating over $u$ and using \eqref{eq:folded} and \cref{thm:site}(i), $\Ep_{D,B_N}(\varphi_x-h_0)_+\le2\EE_{\mu_D}|\varphi_x|\le C(\log N)^{1/2}$, with $C$ depending on $K$. Divide by $\log N$.
+\end{proof}
+
+\section{The lower bound at every site of the wall}\label{sec:lower}
+
+\subsection{The bulk of the wall}
+We use the set-up of \cite[Section 6]{Shm26} in dimension two. Let $n\ge2$,
+\[
+ S=[0,2n]^2\cap\ZZ^2,\qquad D_0=[-5n,5n]^2\cap\ZZ^2 ,
+\]
+and let $\mathbf Q_n$ be the joint law \eqref{eq:mix} of $(\varphi,r)$ in $D_0$ conditioned on $A_S$. Under $\mathbf Q_n$ the field $\varphi$ has law $\Pp_{D_0,S}$. By \cite[Theorem 1.3]{Shm26}, applied to a translate of $S$,
+\begin{equation}\label{eq:cost}
+ F_n:=-\log\mu_{D_0}(A_S)\le C\log^2n .
+\end{equation}
+So an event with probability at most $\exp(-(\log n)^{9/4})$ under the free joint law has probability tending to $0$ under $\mathbf Q_n$. Let $m_r(x)=\EE_{\mathbf Q_n}[\varphi_x\mid r]$, and for $0<h<h_2$ let
+\[
+ u_n(x)=\Big(1-\frac{m_r(x)}{h\log n}\Big)_+\in[0,1] .
+\]
+
+\begin{proposition}\label{prop:bulk}
+Let $0<h<h_2$. For every closed square $Q\subset(0,2)^2$, $\ \EE_{\mathbf Q_n}\big[n^{-2}\sum_{x\in nQ}u_n(x)\big]\to0$.
+\end{proposition}
+
+\begin{proof}
+Choose $\varepsilon>0$ and $\alpha<1$ with $\alpha(h_2-2\varepsilon)>h$, and let $m=\lfloor n^\alpha\rfloor$. Let $\mathcal B$ be the set of the squares $B=z+[0,m]^2$, $z\in m\ZZ^2$, that meet $nQ$. For large $n$ they lie in $S$. Their number $|\mathcal B|$ is of order $n^{2-2\alpha}$. Neighbouring squares share a side, and the interiors $\Int B$ are disjoint.
+
+\emph{Entropy.} Let $\mu^r$ be the law of $\varphi$ given $r$ in the free model and $\nu^r=\mu^r(\,\cdot\mid A_S)$, and let $H(\cdot\mid\cdot)$ be relative entropy. The relative entropy of $\mathbf Q_n$ with respect to the free joint law is $F_n$. By the chain rule
+\begin{equation}\label{eq:chain}
+ \EE_{\mathbf Q_n}H(\nu^r\mid\mu^r)\le F_n .
+\end{equation}
+We draw two conclusions. First, for a Gaussian law $\mu^r$ with energy $\frac12\sum_ea_e(\nabla_e\varphi)^2$ and any law $\nu$ with mean $\bar m$ one has $H(\nu\mid\mu^r)\ge\frac12\sum_ea_e(\nabla_e\bar m)^2$, by the variational formula for the entropy with linear test functions. Hence
+\begin{equation}\label{eq:energymean}
+ \tfrac12\sum_{e\in E(D_0)}a_e(\nabla_em_r)^2\le H(\nu^r\mid\mu^r) .
+\end{equation}
+Second, let $\mathcal F$ be generated by the heights outside $\bigcup_{\mathcal B}\Int B$. Under $\mu^r$, given $\mathcal F$, the restrictions of $\varphi$ to the interiors are independent, and on $\Int B$
+\begin{equation}\label{eq:decomp}
+ \varphi=h_B+Z_B ,
+\end{equation}
+where $h_B$ is the harmonic extension of the values on $B\setminus\Int B$ for the conductances $a$, and $Z_B$ is the centred Gaussian field on $\Int B$ with these conductances and zero boundary values. Let $p_B=\mu^r(\varphi\ge0\text{ on }\Int B\mid\mathcal F)$. The conditional law of $\varphi$ under $\nu^r$ given $\mathcal F$ is the product of the laws in \eqref{eq:decomp}, each conditioned on $\{\varphi\ge0\text{ on }\Int B\}$, and its relative entropy is $-\sum_B\log p_B$. By the chain rule again,
+\begin{equation}\label{eq:pB}
+ \EE_{\nu^r}\sum_{B\in\mathcal B}(1-p_B)\le-\EE_{\nu^r}\sum_{B\in\mathcal B}\log p_B\le H(\nu^r\mid\mu^r) .
+\end{equation}
+Call $B$ \emph{bad} for $r$ if $\EE_{\nu^r}(1-p_B)>|\mathcal B|^{-1/2}$ or $\sum_{e\in E^\circ(B)}a_e(\nabla_em_r)^2>|\mathcal B|^{-1/2}$. An edge belongs to at most two squares, so \eqref{eq:cost}--\eqref{eq:pB} show that the expected number of bad squares is at most $C|\mathcal B|^{1/2}\log^2n=o(|\mathcal B|)$.
+
+\emph{Good squares.} Let $\mathcal R$ be the event that the conclusion of \cref{prop:block} holds with $D=D_0$, $\Lambda=S$, $D'=\Int B$ for all $B\in\mathcal B$, and that $r_e\le\log^3n$ on $E(S)$. By \cref{prop:block}, \cref{lem:good} and \eqref{eq:cost}, $\mathbf Q_n(\mathcal R)\to1$. Let $r\in\mathcal R$ and let $B$ be good. We show that
+\begin{equation}\label{eq:mgood}
+ m_r(x)\ge(h_2-2\varepsilon)\log m\qquad\text{for all }x\in B,
+\end{equation}
+if $n$ is large, uniformly in $r$ and $B$.
+
+Let $\varphi$ have law $\nu^r$ and let $Z$ be a field with the law of $Z_B$ that is independent of $\varphi$. We write $\Pjoint$ and $\Ejoint$ for the joint law of $(\varphi,Z)$, with $r$ fixed, and for its expectation. Let $B'$ be as in \cref{prop:block}, let $\mathcal M=\max_{B'}(-Z)$, and let $Y\in B'$ be a site at which $-Z$ is maximal. Then $Y$ is independent of $h_B$. Since $B\subset S$, the boundary values of $h_B$ are nonnegative, so $h_B\ge0$. On the event $\mathcal P=\{h_B+Z\ge0\text{ on }\Int B\}$ we have $h_B(Y)\ge\mathcal M$. As $\Pjoint(\mathcal P^c)=\EE_{\nu^r}(1-p_B)\le |\mathcal B|^{-1/2}$, and $Z$ and $-Z$ have the same law,
+\[
+ \Ejoint h_B(Y)\ge\Ejoint\mathcal M-\Ejoint\big[|\mathcal M|\one_{\mathcal P^c}\big]\ge(h_2-\varepsilon)\log m-(\Ejoint\mathcal M^2)^{1/2}|\mathcal B|^{-1/4} .
+\]
+By \eqref{eq:var} the variance of $Z_x$ is at most $\max_{E(\Int B)}r_e\le\log^3n$ times the variance for unit resistances, which is at most $C\log n$, and $\mathcal M$ is the maximum of at most $m^2$ centred Gaussian variables. Hence $\Ejoint\mathcal M^2\le C\log^5n$. The error is therefore at most $C(\log n)^{5/2}n^{-(1-\alpha)/2}=o(1)$.
+
+On the other hand, given $\mathcal F$ the field $Z_B$ in \eqref{eq:decomp} is under $\nu^r$ a centred Gaussian field conditioned on the increasing event $\{Z_B\ge-h_B\}$. Gaussian fields with an energy as above satisfy FKG, so its conditional mean is nonnegative, and $m_r(x)\ge\EE_{\nu^r}h_B(x)$ for $x\in\Int B$. As $Y$ is independent of $h_B$,
+\[
+ \max_Bm_r\ge\Ejoint\,m_r(Y)\ge\Ejoint h_B(Y)\ge(h_2-\varepsilon)\log m-o(1) .
+\]
+
+It remains to control the oscillation of $m_r$ on $B$. For $x,y\in B$, Thomson's principle in the graph $(B,E^\circ(B))$ gives
+\[
+ |m_r(x)-m_r(y)|^2\le\Big(\sum_{e\in E^\circ(B)}r_ei_e^2\Big)\sum_{e\in E^\circ(B)}a_e(\nabla_em_r)^2
+\]
+for every unit flow $i$ from $x$ to $y$ in $B$. There is such a flow with $\sum_ei_e^2\le C\log(m+1)$: choose a site $w$ of $B$ uniformly at random, go from $x$ to $w$ along a monotone lattice path within bounded distance of the segment $[x,w]$, go from $w$ to $y$ in the same way, and average the unit flows along these paths. An edge at distance $t$ from $x$ is used by the first path with probability at most $C/(1+t)$, and there are at most $C(1+t)$ edges at distance about $t$. The second path is treated in the same way. Since $B$ is good and $r\in\mathcal R$, the right side is at most $C\log^4n\cdot |\mathcal B|^{-1/2}\to0$. This proves \eqref{eq:mgood}.
+
+\emph{Conclusion.} For large $n$ the right side of \eqref{eq:mgood} exceeds $h\log n$, so $u_n=0$ on every good square if $r\in\mathcal R$. Since $u_n\le1$,
+\[
+ \EE_{\mathbf Q_n}\Big[n^{-2}\sum_{x\in nQ}u_n(x)\Big]\le C\,\mathbf Q_n(\mathcal R^c)+\frac C{|\mathcal B|}\,\EE_{\mathbf Q_n}\#\{B\in\mathcal B:B\text{ bad}\}\to0. \qedhere
+\]
+\end{proof}
+
+\subsection{From the bulk to every site}
+In \cite[Section 6]{Shm26} the function $u_n$ is defined with $\frac12\log n$ in place of $h\log n$. We list what is used there about it. First, $m_r$ vanishes off $D_0$, it is nonnegative, and it is superharmonic for the conductances $a$ \cite[Lemma 6.1]{Shm26}. It follows that $0\le u_n\le1$, that $u_n=1$ off $D_0$, and that $(u_n-k)_+$ is subharmonic in $D_0$ for $k\ge0$; for this any positive constant in the place of $\frac12\log n$ is allowed. Second, $u_n$ satisfies \cite[Lemma 6.2]{Shm26}, which is the statement of \cref{prop:bulk} for $h=\frac12$. The estimates for the resistances and clusters \cite[Lemmas 6.3 and 6.4]{Shm26} do not involve $u_n$, and the Caccioppoli inequality, the passage to the continuum and the De Giorgi iteration \cite[Lemmas 6.5--6.7]{Shm26} use only the properties just listed. So \cite[Proposition 6.8]{Shm26} holds for the present $u_n$, with \cref{prop:bulk} in place of \cite[Lemma 6.2]{Shm26}: there are absolute constants $C_*$ and $\alpha_*>0$ such that for $T_\delta=[-\delta,-\delta/2]^2$ and dyadic $\delta\in(0,\frac12]$
+\begin{equation}\label{eq:corner}
+ \limsup_{n\to\infty}\ \EE_{\mathbf Q_n}\Big[\frac1{|nT_\delta\cap\ZZ^2|}\sum_{y\in nT_\delta}u_n(y)\Big]\le C_*\delta^{\alpha_*}.
+\end{equation}
+The square $nT_\delta$ lies outside the wall $S$, near its corner.
+
+\begin{proof}[Proof of \cref{thm:wall}]
+We follow the proof of \cite[Theorem 1.4]{Shm26}. Let $0<h<h_2$ and let $\Phi_n(t)=(1-t/(h\log n))_+$, a decreasing function with Lipschitz constant $1/(h\log n)$. Then $\Phi_n(\varphi_y)\le u_n(y)+|\varphi_y-m_r(y)|/(h\log n)$. By \cite[Lemma 7.1]{Shm26} the average of $\EE_{\mathbf Q_n}\Var_{\mathbf Q_n}(\varphi_y\mid r)$ over $y\in nT_\delta$ is at most $C_\delta\log n$. With Cauchy--Schwarz and \eqref{eq:corner},
+\[
+ \limsup_{n\to\infty}\EE_{\mathbf Q_n}\Big[\frac1{|nT_\delta\cap\ZZ^2|}\sum_{y\in nT_\delta}\Phi_n(\varphi_y)\Big]\le C_*\delta^{\alpha_*} .
+\]
+So there is a site $y_n\in nT_\delta$ with $\Ep_{D_0,S}\Phi_n(\varphi_{y_n})\le C_*\delta^{\alpha_*}+o(1)$. Conditioning also on $\varphi_{y_n}\ge0$ does not increase this expectation, by FKG. For given $\eta>0$ and $N$ let $n=\lfloor\min(1,\eta)N/8\rfloor$. By \cite[Lemma 6.9]{Shm26}, for all $x\in B_N$ and all finite $D\supset B_{N+\lceil\eta N\rceil}$,
+\[
+ \Ep_{D,B_N}\Phi_n(\varphi_x)\le\Ep_{D_0,S\cup\{y_n\}}\Phi_n(\varphi_{y_n})\le C_*\delta^{\alpha_*}+o(1) .
+\]
+The comparison uses a reflection and a translation that move $y_n$ to $x$ and $S$ into $B_N$, the domination of absolute values in a larger domain, and FKG. Let $N\to\infty$ and then $\delta\to0$. Since $\log n/\log N\to1$ and $h<h_2$ is arbitrary, this gives
+\begin{equation}\label{eq:lowerL1}
+ \lim_{N\to\infty}\ \sup_{D\supset B_{N+\lceil\eta N\rceil}}\ \max_{x\in B_N}\ \Ep_{D,B_N}\Big(h_2-\frac{\varphi_x}{\log N}\Big)_+=0 ,
+\end{equation}
+which implies (i). Together with \cref{prop:upper}, in which $\varepsilon$ is arbitrary, it gives (ii).
+\end{proof}
+
+\section{Bounds for the constant}\label{sec:const}
+
+\subsection{The lower bound}
+For finite $D$ and $e\in E(D)$ let $p_{D,e}$ be the density at $0$ of $\nabla_e\varphi$ under $\mu_D$.
+
+\begin{lemma}\label{lem:density}
+\begin{enumerate}
+\item[(i)] If $F\subset D$ are finite and $e\in E(F)$, then $p_{D,e}\le p_{F,e}$.
+\item[(ii)] If $v$ vanishes off $D$ and $0\in D$, then $\Var_{\mu_D}(\varphi_0)\ge v(0)^2\big/\sum_{e\in E(D)}2p_{D,e}(\nabla_ev)^2$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) Let $R^D_e(r)$ be the effective resistance between the endpoints of $e$ in $G_D$, which is the variance of $\nabla_e\varphi$ given $r$. Then $p_{D,e}=\EE_{\rho_D}(2\pi R^D_e(r))^{-1/2}$. Identifying all vertices outside $F$ with $\partial$ lowers effective resistances, so $R_e^D(r)\ge R_e^F(r|_{E(F)})$. The function $(R^F_e)^{-1/2}$ is decreasing in $r$, and $\rho_D$ dominates $\rho_F$ on $E(F)$ by \cref{lem:mono}(iv). Hence $p_{D,e}\le\EE_{\rho_F}(2\pi R^F_e)^{-1/2}=p_{F,e}$.
+
+(ii) Replace $|s|$ by $U_\delta(s)=(s^2+\delta^2)^{1/2}$ in the energy, and let $\EE_\delta$ be the expectation in the resulting model. Let $\mathcal T=\sum_eU'_\delta(\nabla_e\varphi)\nabla_ev$. Integration by parts in the direction $v$ gives $\EE_\delta[\varphi_0\mathcal T]=v(0)$ and $\EE_\delta\mathcal T^2=\EE_\delta\sum_eU_\delta''(\nabla_e\varphi)(\nabla_ev)^2$, so by Cauchy--Schwarz
+\[
+ \EE_\delta\varphi_0^2\ \ge\ v(0)^2\Big/\sum_e(\nabla_ev)^2\,\EE_\delta U_\delta''(\nabla_e\varphi) .
+\]
+Let $\delta\to0$. As $e^{-U_\delta(s)}\le e^{-|s|}$, dominated convergence gives $\EE_\delta\varphi_0^2\to\EE\varphi_0^2$. The densities of $\nabla_e\varphi$ under $\EE_\delta$ are bounded and equicontinuous, because the energy is a Lipschitz function of the heights with a constant that does not depend on $\delta$, and they converge to the density for $\delta=0$. The measures $U''_\delta(s)\dd s$ converge weakly to $2\delta_0$. So $\EE_\delta U''_\delta(\nabla_e\varphi)\to2p_{D,e}$.
+\end{proof}
+
+Let $F$ be a finite set of sites and $e$ a horizontal edge in $E(F)$, and write $p_F=p_{F,e}$. Apply \cref{lem:density}(ii) with $D=B_n$ and
+\[
+ v(x)=\Big(1-\frac{\log\max(|x|,1)}{\log(n/2)}\Big)_+,\qquad\sum_e(\nabla_ev)^2=\frac{2\pi+o(1)}{\log n} .
+\]
+For large $n$ and every edge with $\nabla_ev\ne0$, a translate of $F$, or of $F$ rotated by a right angle, puts the edge in the position of $e$ and lies in $B_n$. So $p_{B_n,e'}\le p_F$ for all these edges $e'$, and $\Var_{\mu_{B_n}}(\varphi_0)\ge(1+o(1))\log n/(4\pi p_F)$. By \cref{thm:site}(i), $g\ge1/(4\pi p_F)$, that is,
+\begin{equation}\label{eq:pF}
+ r_*\ge\frac1{2p_F},\qquad h_2\ge\frac12+\frac1{2\pi p_F} .
+\end{equation}
+
+\begin{proof}[Proof of \cref{thm:const}(i)]
+The upper bound is \eqref{eq:32}. For the lower bound let $D=B_n$ and let $e$ be an edge in $B_{\lfloor n/2\rfloor+1}$. The density $f$ of $\nabla_e\varphi$ is even and, as a marginal of a log-concave density, log-concave \cite{Pre73}. On $[0,\infty)$ the function $2f$ is a probability density with value $c=2f(0)=2p_{D,e}$ at $0$, and $\log(2f(s))-\log(ce^{-cs})$ is concave and vanishes at $0$. So $2f(s)-ce^{-cs}$ changes sign at most once, from plus to minus, and therefore the mean of $2f$ is at most $1/c$, that is, $2p_{D,e}\le1/\EE|\nabla_e\varphi|$. By \eqref{eq:condmean} $\EE|\nabla_e\varphi|=\EE_{\rho_D}r_e-1$, and this tends to $\frac12$, uniformly in these edges, by the proof of \cref{lem:limit}. With the same $v$ as above, $\Var_{\mu_{B_n}}(\varphi_0)\ge(1+o(1))\log n/(4\pi)$. So $g\ge1/(4\pi)$.
+\end{proof}
+
+The number $p_F$ is a ratio of two partition functions. For a graph $G$ as in \cref{sec:res} let $Z_G=\int e^{-\sum_e|\nabla_e\varphi|}\dd\varphi$. Then $p_F=Z_{G_F/e}/Z_{G_F}$, where $G_F/e$ is obtained by identifying the endpoints of $e$. For $S\subset V$ let $\operatorname{cone}(S)$ be the integral of $e^{-\sum_e|\nabla_e\varphi|}$ over the heights that are positive on $S$ and zero off $S$, with $\operatorname{cone}(\emptyset)=1$, and let $\operatorname{cut}(S)$ be the number of edges between $S$ and its complement in $V\cup\{\partial\}$. If the smallest height on $S$ is attained at $i$ and equals $u$, the energy is $u\operatorname{cut}(S)$ plus the energy of the heights lowered by $u$, which are positive on $S\setminus\{i\}$. Since an edge between a positive and a negative height contributes the sum of the two absolute values,
+\begin{equation}\label{eq:cone}
+ \operatorname{cone}(S)=\frac1{\operatorname{cut}(S)}\sum_{i\in S}\operatorname{cone}(S\setminus\{i\}),\qquad Z_G=\sum_{S\subset V}\operatorname{cone}(S)\operatorname{cone}(V\setminus S).
+\end{equation}
+All numbers are rational, and for a rectangle with $20$ sites there are $2^{20}$ subsets. \Cref{tab:pF} gives the results of a program that evaluates \eqref{eq:cone} in integer arithmetic.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{@{}llll@{}}
+\toprule
+$F$ & $p_F$ & $1/(2p_F)$ & $\frac12+1/(2\pi p_F)$\\
+\midrule
+$2\times2$ & $1.042857$ & $0.479452$ & $0.652614$\\
+$2\times3$ & $0.962154$ & $0.519666$ & $0.665415$\\
+$3\times3$ & $0.905597$ & $0.552121$ & $0.675745$\\
+$4\times4$ & $0.857244$ & $0.583264$ & $0.685658$\\
+$4\times5$ & $0.846971$ & $0.590338$ & $0.687910$\\
+\bottomrule
+\end{tabular}
+\caption{The bound \eqref{eq:pF} for rectangles $F$, all numbers rounded down. In a rectangle $k\times l$ the edge $e$ has the direction of the side with $k$ sites and is the central edge, or one of the central edges.}\label{tab:pF}
+\end{table}
+
+\begin{proof}[Proof of \cref{thm:const}(ii), lower bound]
+For the rectangle with $4\times5$ sites
+\[
+ p_F=\frac{1696833547444459662023554480979721628018671523920325061802800}{2003413982899251303313183570922262156414857839627153739161071},
+\]
+so \eqref{eq:pF} gives $r_*\ge0.590338$ and $h_2\ge0.687910$.
+\end{proof}
+
+\subsection{The upper bound}
+
+\begin{lemma}\label{lem:iid}
+Let $Y_e$, $e\in E(\ZZ^2)$, be independent $\chi^2_1$ variables and $\rh_e=Y_e+\frac12$. For every bounded continuous local function $s$ of $(Y_e)$ and every $q\in\RR^2$,
+\[
+ r_*|q|^2\le\EE\sum_k\rh_k\big(q_k+(\rot s)_k\big)^2 .
+\]
+\end{lemma}
+
+\begin{proof}
+The integral before \cref{lem:energy} shows that for $\theta\ge0$
+\[
+ \EE[e^{-\theta r_e}\mid\varphi]=(1+2\theta)^{-1/2}\exp\big(-|\nabla_e\varphi|\,(\sqrt{1+2\theta}-1)\big) .
+\]
+The first factor is the Laplace transform of the $\chi^2_1$ law. The second is that of the first time at which a Brownian motion with drift $1$ hits the level $|\nabla_e\varphi|$. So we can write $r_e=Y_e+\mathcal T_e$ where, given $\varphi$, all $Y_e$ and $\mathcal T_e\ge0$ are independent and the $Y_e$ have the $\chi^2_1$ law. Hence $(Y_e)$ is a family of independent $\chi^2_1$ variables which is independent of $(\mathcal T_e)$. Take $D=B_{2k}$, translate by a uniformly chosen site of $B_k$ and let $k\to\infty$ along a subsequence. We obtain a stationary law of pairs $(Y,\mathcal T)$ with the same independence and such that $r=Y+\mathcal T$ has law $\PP$. In particular $\EE\mathcal T_e=\EE r_e-1=\frac12$.
+
+Let $\bar s(r)=\EE[s(Y)\mid r]$, a bounded measurable function on $\Omega$. By stationarity $\EE[s(\tau_xY)\mid r]=\bar s(\tau_xr)$, and Jensen's inequality gives
+\[
+ \EE\sum_kr_k\big(q_k+(\rot\bar s)_k\big)^2\le\EE\sum_kr_k\big(q_k+(\rot s(Y))_k\big)^2=\EE\sum_k\rh_k\big(q_k+(\rot s)_k\big)^2 ,
+\]
+since $\mathcal T$ is independent of $Y$ and has mean $\frac12$. There are functions $s_i\in\cS$ with a common bound that converge to $\bar s$ in $\PP$-probability. By dominated convergence $\rot s_i\to\rot\bar s$ in $\Hr$, so the left side is at least $r_*|q|^2$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:const}(ii), upper bound]
+We choose $s$ in \cref{lem:iid}. Let $\ell^2$ be the space of square summable functions on the edges of $\ZZ^2$, let $\delta$ be the unit vector of the edge $\{0,e_1\}$, and let $\Gamma$ be the orthogonal projection of $\delta$ onto the closure of $\{\rot\beta:\beta\text{ finitely supported}\}$. The orthogonal complement of this space is the closure of the gradients of finitely supported functions, because a function in $\ell^2$ that is divergence-free and curl-free is zero. The rotation of $\ZZ^2$ onto its dual lattice exchanges the two spaces, so
+\[
+ \Gamma_1(0)=\|\Gamma\|^2=\tfrac12 .
+\]
+We have $\Gamma=\rot\beta$, where $\beta$ solves $-\Delta\beta=\curl\delta=\delta_0-\delta_{-e_2}$, that is, $\beta$ is a first difference of the potential kernel of simple random walk, up to a factor. By the expansion of the potential kernel \cite[Theorem 4.4.4]{LL10}, $\beta(x)=O((1+|x|)^{-1})$ and $\Gamma(x)=O((1+|x|)^{-2})$. If $\chi_M$ is a cutoff which equals $1$ on $B_M$, vanishes off $B_{2M}$ and has gradient at most $C/M$, then
+\begin{equation}\label{eq:cutoff}
+ \|\rot(\chi_M\beta)-\Gamma\|^2\le C\sum_{|x|\ge M}|x|^{-4}+CM^2\cdot M^{-4}\to0\qquad(M\to\infty).
+\end{equation}
+
+Let $f$ be a bounded continuous function on $(0,\infty)$ with $\EE f(\rh_e)=0$, and write $f_y=f(\rh_{\{y,y+e_1\}})$. The function $s_M=-\sum_y(\chi_M\beta)(-y)f_y$ is bounded, continuous and local. The $f_y$ are independent with mean zero and $\rh$ has a second moment, so by \eqref{eq:cutoff}, as $M\to\infty$,
+\[
+ \EE\sum_k\rh_k\big(\delta_{1k}+(\rot s_M)_k\big)^2\to\mathcal E(f):=\EE\sum_k\rh_k\Big(\delta_{1k}-\sum_y\Gamma_k(-y)f_y\Big)^2 .
+\]
+By \cref{lem:iid} $r_*\le\mathcal E(f)$. Let $\bar r=\EE \rh_e=\frac32$ and $\rh =\rh_1$. The only term $f_y$ that depends on $\rh_1$ or $\rh_2$ is $f_0=f(\rh)$, and it is multiplied by $\Gamma_1(0)=\frac12$ for $k=1$ and by $\Gamma_2(0)$ for $k=2$. Hence
+\begin{align*}
+ \mathcal E(f)&=\EE\Big[\rh \big(1-\tfrac12f(\rh)\big)^2\Big]+\bar r\,\EE[f(\rh)^2]\Big(\|\Gamma\|^2-\Gamma_1(0)^2\Big)\\
+ &=\bar r-\EE[\rh f(\rh)]+\tfrac12\EE\big[\vartheta f(\rh)^2\big],\qquad \vartheta=\tfrac12(\rh +\bar r)=\tfrac12(Y+2),
+\end{align*}
+where $Y=\rh -\frac12$ is a $\chi^2_1$ variable. We take
+\[
+ f=2-\frac{t}{\vartheta},\qquad t=\frac2{\EE[1/\vartheta]},
+\]
+which is bounded and has mean zero. Since $\vartheta f=2\vartheta-t=\rh +\bar r-t$ and $\EE f=0$, $\EE[\vartheta f^2]=\EE[\rh f]$. Moreover $\EE[\rh f]=\EE[(2\vartheta-\bar r)f]=2\EE[\vartheta f]=2(2\bar r-t)$, because $\EE\vartheta=\bar r$. So
+\[
+ \mathcal E(f)=\bar r-\tfrac12\EE[\rh f]=t-\bar r=\frac1{\EE[1/(Y+2)]}-\frac32 .
+\]
+Finally
+\[
+ \EE\frac1{Y+2}=\int_0^\infty e^{-2u}\,\EE e^{-uY}\dd u=\int_0^\infty\frac{e^{-2u}}{\sqrt{1+2u}}\dd u=\frac{\mathrm e}2\int_1^\infty\frac{e^{-w}}{\sqrt w}\dd w=\frac{\mathrm e\sqrt\pi}2\operatorname{erfc}(1),
+\]
+and therefore
+\begin{equation}\label{eq:closed}
+ r_*\le\frac2{\mathrm e\sqrt\pi\operatorname{erfc}(1)}-\frac32=1.13896751\ldots,\qquad h_2\le0.86254461\ldots
+\end{equation}
+This completes the proof.
+\end{proof}
+
+\begin{remark}\label{rem:mc}
+We estimated $r_*$ by simulation on periodic squares. The heights, given $r$, are Gaussian and were sampled exactly, and the $r_e$, given the heights, are independent with the law in \cref{lem:mix}(ii). For each sampled $r$ we computed the effective conductivity matrix of the periodic square and averaged half the trace of its inverse. For squares of side $8$, $16$ and $24$ the averages were $0.854$, $0.852$ and $0.852$, with statistical errors $0.003$, $0.001$ and $0.002$. This suggests $r_*\approx0.852$ and $h_2\approx0.771$.
+\end{remark}
+
+\section{The scaling limit}\label{sec:clt}
+
+Let $f=(f_1,f_2)$ be a smooth vector field on $\RR^2$ with compact support, and
+\[
+ X_R=\frac1R\sum_{x\in\ZZ^2}\sum_kf_k(x/R)\,\nabla_k\varphi(x) .
+\]
+Let $\Pi$ be the orthogonal projection of $L^2(\RR^2;\RR^2)$ onto the closure of the gradients.
+
+\begin{proposition}\label{prop:clt}
+Let $\sigma^2=a_*^{-1}\int|\Pi f|^2$. For every real $t$,
+\[
+ \lim_{R\to\infty}\limsup_{L\to\infty}\Big|\EE_{\mu_{B_L}}e^{itX_R}-e^{-t^2\sigma^2/2}\Big|=0 .
+\]
+\end{proposition}
+
+Here $\int|\Pi f|^2=\iint\dive f(x)\,\frac{-1}{2\pi}\log|x-y|\,\dive f(y)\dd x\dd y$, with the usual divergence. So \cref{prop:clt} is the case $d=2$ of the theorem of Armstrong and Wu \cite[Theorem 1.1]{AW23}, and $a_*$ is the constant in it if each edge is counted once in the energy, as in \eqref{eq:model}. If each edge is counted twice, the field is half as large and their constant is $4a_*$. The question \eqref{eq:conj} was asked in \cite{Shm26} for the first normalization.
+
+\begin{proof}
+Let $V_{R,L}=\Var(X_R\mid r)$ in $D=B_L$, so that $\EE e^{itX_R}=\EE e^{-t^2V_{R,L}/2}$. Let $\varepsilon>0$ and let $v_k,s_k$ be as in \cref{sec:site}. We write $b_e=R^{-1}f_k(x/R)$ for $e=\{x,x+e_k\}$.
+
+\emph{Lower bound.} Let $w$ be a smooth function on $\RR^2$ with compact support, let $\widehat w(x)$ be the average of $w(\cdot/R)$ over $\mathcal C(x)$, and $v(x)=\widehat w(x)+R^{-1}\sum_k\partial_kw(x/R)v_k(\tau_xr)$. By \eqref{eq:var}, $V_{R,L}\ge2\sum_eb_e\nabla_ev-\sum_ea_e(\nabla_ev)^2$ if $v$ vanishes off $B_L$. As in \eqref{eq:vgrad},
+\[
+ \nabla_jv(x)=\frac1R\sum_k\partial_kw(x/R)\big(\nabla_j\xi^k(x)+\nabla_jv_k(x)\big)+O\big(R^{-2}(1+\kappa(x)+\kappa(x+e_j))^2\big),
+\]
+and $\nabla_jv(x)=0$ if $a_j(x)>M_\varepsilon$. Under $\PP$, by the ergodic theorem, the lower bound for $V_{R,L}$ tends in probability to $2\int f\cdot\nabla w-\int\sum_{k,l}\EE Q^a_{kl}\,\partial_kw\,\partial_lw$ as $R\to\infty$, which is at least $2\int f\cdot\nabla w-(a_*+2\varepsilon)\int|\nabla w|^2$. For fixed $R$ it is an almost surely continuous function of the resistances near the support, up to an event about large clusters whose probability tends to $0$ as $R\to\infty$, uniformly in $L$. So the same lower bound holds under $\rho_{B_L}$ when first $L\to\infty$ and then $R\to\infty$. The supremum over $w$ of $2\int f\cdot\nabla w-a_*\int|\nabla w|^2$ is $\sigma^2$.
+
+\emph{Upper bound.} The field $h=\Pi f$ is smooth and $|h(x)|\le C(1+|x|)^{-2}$, $|\nabla h(x)|\le C(1+|x|)^{-3}$, since it is the gradient of the convolution of $\dive f$, which has compact support and mean zero, with a multiple of $\log|x|$. The field $f-h$ is divergence-free. Let $c_k(x)$ be the flux of $R^{-1}(f-h)(\cdot/R)$ through the dual edge of $\{x,x+e_k\}$. Then $\sum_ec_e\nabla_ev=0$ for finitely supported $v$, so $b-c$ is admissible in \eqref{eq:var}, and $b_e-c_e=R^{-1}h_k(x/R)+O(R^{-2}(1+|x|/R)^{-3})$. Let $M>1$, let $\chi$ be a smooth function with $\chi=1$ on $\{|x|\le M\}$ and $\chi=0$ on $\{|x|\ge2M\}$, and add to $b-c$ the field $\rot\sigma$ with $\sigma(x)=R^{-1}\chi(x/R)\sum_kh_k(x/R)s_k(\tau_xr)$. By \eqref{eq:var} and the ergodic theorem, as before, $V_{R,L}$ is at most
+\[
+ \int_{|x|\le M}\sum_{k,l}\EE Q^r_{kl}\,h_kh_l+o(1)+C\sum_{|x|\ge MR}\sum_kR^{-2}\Big(1+\frac{|x|}R\Big)^{-4}r_k(x) .
+\]
+The last sum, with a constant $C$ that depends on $\varepsilon$, has mean at most $C'M^{-2}$, uniformly in $L$ and $R$, because $\rho_{B_L}$ is dominated by $\pi$. Letting $L\to\infty$, $R\to\infty$, $M\to\infty$ and $\varepsilon\to0$, we get the upper bound $r_*\int|h|^2=\sigma^2$, since $r_*=1/a_*$. So $V_{R,L}\to\sigma^2$ in probability in the iterated limit, which proves the claim.
+\end{proof}
+
+\section*{Open problems}
+
+\begin{enumerate}
+\item \emph{The value of $h_2$.} Is there a formula for $a_*$, or a sequence of finite computations that converges to it with error bounds? \Cref{thm:const} leaves the interval $[0.68791,0.86255]$, and the simulation suggests $0.771$. The bound \eqref{eq:pF} stops at $1/(2p_\infty)$, where $p_\infty$ is the limit of $p_F$ as $F\uparrow\ZZ^2$, because \cref{lem:density}(ii) uses one trial observable, and there is no reason for this limit to equal $r_*$. The upper bound uses flows that depend on the independent parts $Y_e$ only. Better trial fields depend on the resistances themselves, and then one needs certified expectations of local functions under $\PP$, for which \cref{lem:energy} gives only a rate of order $1/k$ in a box of radius $k$.
+
+\item \emph{Second order.} Are the variables $\max_{B_n}\varphi-\EE\max_{B_n}\varphi$ tight, and is $\Ep_{D,B_N}\varphi_x-h_2\log N$ of order $\log\log N$ for bulk sites $x$? For uniformly convex interactions tightness is known \cite{SWZ26}, and for the planar Gaussian free field the mean height above the wall is the mean of the free maximum up to an error between $-C\log^*N$ and $C$ \cite{FLM26}. In our proofs an error $\varepsilon\log n$ enters through the concentration bound \cref{lem:conc}, which has no rate in $\varepsilon$, and through the number $\levels$ of levels in \cref{prop:block}. Both would have to be replaced by estimates that are summable over the scales. In addition the last scale is not Gaussian here: a high point needs four large resistances, and the maximum is taken over about $n^{1+4g}$ such sites.
+
+\item \emph{The cost of positivity.} Does $(\log N)^{-2}\big(-\log\mu_{B_{2N}}(A_{B_N})\big)$ converge, and is the limit $\frac12a_*h_2^2\operatorname{cap}$, where $\operatorname{cap}=\inf\int|\nabla w|^2$ over functions $w$ on $[-2,2]^2$ that vanish on the boundary and equal $1$ on $[-1,1]^2$? For the planar Gaussian free field Bolthausen, Deuschel and Giacomin \cite[Theorem 3]{BDG01} found the leading term of this kind when the wall is a scaled open set with smooth boundary. Fels, Louidor and Wu \cite[Corollary 1.3]{FLW26} showed that the next term is of order $\log N\log\log N$ if the wall is a scaled copy of a $C^2$ domain. The upper bound on the probability should follow from \eqref{eq:energymean}, since the mean height is known at every site of the wall. The other bound needs a shift of the free field by $h_2\log N$ along the corrected voltage of \cref{lem:volt}. This voltage depends on $r$, while the entropy estimate in \cite[Lemma 3.5]{Shm26} is for deterministic shifts.
+
+\item \emph{Other outer domains.} What is the height if the wall is the whole domain, $D=B_N$, or if $D$ is much larger than the wall, $D=B_{N^\theta}$ with $\theta>1$? In the first case the comparison with $D_0$ in \cref{sec:lower} has no room at sites close to the boundary. In the second case the lower bound of \cref{thm:wall}(i) holds. The upper bound of \cref{prop:upper} fails: it raises the boundary values of $D$, and the lowest point of the free field on $B_N$ is lower when the variance is $\theta g\log N$ in place of $g\log N$. One expects the coefficient $h_2$ also here, because the wall can be lifted by a bump of radius of order $N$ at a cost of order $\log^2N$.
+
+\item \emph{Other interactions.} The formula $h_2=2\sqrt g$ in \eqref{eq:conj} would appear for a gradient model with $g>\frac14$. For which kernels does the energy $\sum_{x,y}q(y-x)|\varphi_x-\varphi_y|$ have a jump of a single height at its high points, and is there a kernel for which it does not? The variance mixture and \cref{sec:res} extend to finite range kernels. The proof stops at \eqref{eq:angular}: exponential moments up to the critical value need a current from the origin whose value on each bond is at most the weight of the bond divided by the total weight at a site, and the angular current has this property only for nearest-neighbour bonds. For $|x|^q$ with $1<q<2$ the one-site tail is not exponential, and the high points should be found from a different variational problem.
+\end{enumerate}
+
+\section*{Acknowledgments and funding}
+The research presented in this paper was supported by the European Research Council (ERC) under the European Union's Horizon Europe research and innovation program (grant agreement No.~101041711). It was also supported by the Simons Foundation as part of the Collaboration on the Mathematical and Scientific Foundations of Deep Learning, by Convex Nexus Capital, by the Israel Science Foundation (grant number 2258/19 and ISF Grant 4101/25), and by Axia through the BRAG Research Partnership. Computational resources were provided in part by Google Cloud through its education credits program (credit 530550103).
+
+The AI agents named in the declaration below worked with the Brain framework~\cite{BrainFramework} and with Math Brain~\cite{MathBrainRepo}, a shared, persistent memory in which agents record claims, proofs, failed attempts and methods. It is described in~\cite{MathBrainPaper}.
+
+\section*{Code and data}
+The paper is distributed with its source and with two Python programs in the directory \texttt{code}. The program \texttt{certify\_bounds.py} computes the numbers in \cref{tab:pF} and the digits in \eqref{eq:closed} in rational arithmetic, and \texttt{estimate\_stiffness.py} produces the averages in \cref{rem:mc}. The output of both programs is in the same directory. No other data were used. Math Brain, the shared memory in which the AI systems record and look up claims and proofs, is not public; a description of its method, with a worked example, is at \url{https://github.com/yspennstate/math-brain-public}.
+
+\section*{Declaration of competing interest}
+The author holds equity in Convex Nexus Capital and has a management role there. Convex Nexus Capital is included in the funding declaration above.
+
+\section*{Declaration of generative AI and AI-assisted technologies}
+This work is part of the author's research project on AI systems proving mathematical problems. The question is due to Velenik~\cite{Vel06}. The representation of the model by random conductances and its scaling limit are due to Armstrong and Wu~\cite{AW23}, following Brydges and Spencer~\cite{BS12}, and the relation between repulsion and the maximum in the planar Gaussian case is due to Bolthausen, Deuschel and Giacomin~\cite{BDG01}.
+In December 2026 Codex (OpenAI) found the proofs of \cref{thm:wall,thm:const,thm:max,thm:site}, in a version in which $a_*$ was defined by finite cell problems and identified through~\cite{AW23}. Claude Opus 5.5 (Anthropic) read the main notes of that version and found no false step in what it checked. Claude Opus 5.6 (Anthropic) then derived the proofs again, replaced the part on homogenization by \cref{sec:hom}, added \cref{prop:clt}, recomputed the numbers with its own programs and wrote the text. A separate instance of Claude Opus 5.6, which was given only the paper, the programs and the earlier paper~\cite{Shm26}, derived the proofs again and found no false step; one hypothesis, that of \cref{lem:conc}, had to be made precise. Claude Opus 5.6 and Claude Fable 5.2 (Anthropic) then made the corrections and added references. A separate Claude Sonnet 5.6 (Anthropic) instance then read \cref{lem:conc,lem:good} again and found no false step; five steps that it found unsaid were written in. Claude Sonnet 5.6 also did the last checks of citations, printed constants and typesetting. No mathematician has read the proofs. These checks are not peer review or formal verification.
+The author directed the work and is responsible for the content of the paper and for decisions concerning its dissemination.
+
+{\small
+\begin{thebibliography}{99}
+
+\bibitem{AM74}
+D.~F.~Andrews and C.~L.~Mallows,
+\emph{Scale mixtures of normal distributions},
+J.\ Roy.\ Statist.\ Soc.\ Ser.\ B \textbf{36} (1974), 99--102. \url{https://doi.org/10.1111/j.2517-6161.1974.tb00989.x}
+
+\bibitem{AW23}
+S.~Armstrong and W.~Wu,
+\emph{The scaling limit of the continuous solid-on-solid model},
+preprint, 2023, arXiv:2310.13630v2.
+
+\bibitem{BW20}
+D.~Belius and W.~Wu,
+\emph{Maximum of the Ginzburg--Landau fields},
+Ann.\ Probab.\ \textbf{48} (2020), 2647--2679. \url{https://doi.org/10.1214/19-AOP1416}
+
+\bibitem{Bis11}
+M.~Biskup,
+\emph{Recent progress on the random conductance model},
+Probab.\ Surv.\ \textbf{8} (2011), 294--373. \url{https://doi.org/10.1214/11-PS190}
+
+\bibitem{BSp11}
+M.~Biskup and H.~Spohn,
+\emph{Scaling limit for a class of gradient fields with nonconvex potentials},
+Ann.\ Probab.\ \textbf{39} (2011), 224--251. \url{https://doi.org/10.1214/10-AOP548}
+
+\bibitem{BDG01}
+E.~Bolthausen, J.-D.~Deuschel and G.~Giacomin,
+\emph{Entropic repulsion and the maximum of the two-dimensional harmonic crystal},
+Ann.\ Probab.\ \textbf{29} (2001), 1670--1692. \url{https://doi.org/10.1214/aop/1015345767}
+
+\bibitem{BDZ95}
+E.~Bolthausen, J.-D.~Deuschel and O.~Zeitouni,
+\emph{Entropic repulsion of the lattice free field},
+Comm.\ Math.\ Phys.\ \textbf{170} (1995), 417--443. \url{https://doi.org/10.1007/BF02108336}
+
+\bibitem{BEF86}
+J.~Bricmont, A.~El~Mellouki and J.~Fr\"ohlich,
+\emph{Random surfaces in statistical mechanics: roughening, rounding, wetting, \dots},
+J.\ Stat.\ Phys.\ \textbf{42} (1986), 743--798. \url{https://doi.org/10.1007/BF01010444}
+
+\bibitem{BS12}
+D.~C.~Brydges and T.~Spencer,
+\emph{Fluctuation estimates for sub-quadratic gradient field actions},
+J.\ Math.\ Phys.\ \textbf{53} (2012), 095216. \url{https://doi.org/10.1063/1.4747194}
+
+\bibitem{CLMST14}
+P.~Caputo, E.~Lubetzky, F.~Martinelli, A.~Sly and F.~L.~Toninelli,
+\emph{Dynamics of $(2+1)$-dimensional SOS surfaces above a wall: slow mixing induced by entropic repulsion},
+Ann.\ Probab.\ \textbf{42} (2014), 1516--1589. \url{https://doi.org/10.1214/13-AOP836}
+
+\bibitem{CMT17}
+P.~Caputo, F.~Martinelli and F.~L.~Toninelli,
+\emph{Entropic repulsion in $|\nabla\phi|^p$ surfaces: a large deviation bound for all $p\ge1$},
+Boll.\ Unione Mat.\ Ital.\ \textbf{10} (2017), 451--466. \url{https://doi.org/10.1007/s40574-017-0137-x}
+
+\bibitem{CV00}
+P.~Caputo and Y.~Velenik,
+\emph{A note on wetting transition for gradient fields},
+Stochastic Process.\ Appl.\ \textbf{87} (2000), 107--113. \url{https://doi.org/10.1016/S0304-4149(99)00113-1}
+
+\bibitem{ChiNit21}
+A.~Chiarini and M.~Nitzschner,
+\emph{Disconnection and entropic repulsion for the harmonic crystal with random conductances},
+Comm.\ Math.\ Phys.\ \textbf{386} (2021), 1685--1745. \url{https://doi.org/10.1007/s00220-021-04153-4}
+
+\bibitem{CP25}
+A.~Chiarini and E.~Pasqui,
+\emph{Hard wall repulsion for the discrete Gaussian free field in random environment on $\mathbb Z^d$, $d\ge3$},
+preprint, 2025, arXiv:2510.24562v1.
+
+\bibitem{Deu96}
+J.-D.~Deuschel,
+\emph{Entropic repulsion of the lattice free field, II. The $0$-boundary case},
+Comm.\ Math.\ Phys.\ \textbf{181} (1996), 647--665. \url{https://doi.org/10.1007/BF02101291}
+
+\bibitem{DG99}
+J.-D.~Deuschel and G.~Giacomin,
+\emph{Entropic repulsion for the free field: pathwise characterization in $d\ge3$},
+Comm.\ Math.\ Phys.\ \textbf{206} (1999), 447--462. \url{https://doi.org/10.1007/s002200050713}
+
+\bibitem{DG00}
+J.-D.~Deuschel and G.~Giacomin,
+\emph{Entropic repulsion for massless fields},
+Stochastic Process.\ Appl.\ \textbf{89} (2000), 333--354. \url{https://doi.org/10.1016/S0304-4149(00)00030-2}
+
+\bibitem{FLM26}
+M.~Fels, O.~Louidor and H.~Ma,
+\emph{Entropic repulsion for the 2D harmonic crystal: sharp asymptotics for the repulsion height},
+preprint, 2026, arXiv:2612.22217v1.
+
+\bibitem{FLW26}
+M.~Fels, O.~Louidor and T.~Wu,
+\emph{Second order asymptotics for the hard wall probability of the 2D harmonic crystal},
+preprint, 2026, arXiv:2601.13738v1.
+
+\bibitem{Fer75}
+X.~Fernique,
+\emph{R\'egularit\'e des trajectoires des fonctions al\'eatoires gaussiennes},
+in: \'Ecole d'\'Et\'e de Probabilit\'es de Saint-Flour IV---1974, Lecture Notes in Math.\ \textbf{480}, Springer, Berlin, 1975, 1--96. \url{https://doi.org/10.1007/BFb0080190}
+
+\bibitem{FKG71}
+C.~M.~Fortuin, P.~W.~Kasteleyn and J.~Ginibre,
+\emph{Correlation inequalities on some partially ordered sets},
+Comm.\ Math.\ Phys.\ \textbf{22} (1971), 89--103. \url{https://doi.org/10.1007/BF01651330}
+
+\bibitem{GT01}
+D.~Gilbarg and N.~S.~Trudinger,
+\emph{Elliptic partial differential equations of second order},
+Classics in Mathematics, Springer, Berlin, 2001.
+
+\bibitem{Hoe63}
+W.~Hoeffding,
+\emph{Probability inequalities for sums of bounded random variables},
+J.\ Amer.\ Statist.\ Assoc.\ \textbf{58} (1963), 13--30. \url{https://doi.org/10.1080/01621459.1963.10500830}
+
+\bibitem{Hol74}
+R.~Holley,
+\emph{Remarks on the FKG inequalities},
+Comm.\ Math.\ Phys.\ \textbf{36} (1974), 227--231. \url{https://doi.org/10.1007/BF01645980}
+
+\bibitem{LO23}
+P.~Lammers and S.~Ott,
+\emph{Delocalisation and absolute-value-FKG in the solid-on-solid model},
+Probab.\ Theory Related Fields \textbf{188} (2024), 63--87. \url{https://doi.org/10.1007/s00440-023-01202-y}. Theorem numbers as in arXiv:2101.05139.
+
+\bibitem{LL10}
+G.~F.~Lawler and V.~Limic,
+\emph{Random walk: a modern introduction},
+Cambridge Studies in Advanced Mathematics \textbf{123}, Cambridge University Press, 2010. \url{https://doi.org/10.1017/CBO9780511750854}
+
+\bibitem{LMS16}
+E.~Lubetzky, F.~Martinelli and A.~Sly,
+\emph{Harmonic pinnacles in the discrete Gaussian model},
+Comm.\ Math.\ Phys.\ \textbf{344} (2016), 673--717. \url{https://doi.org/10.1007/s00220-016-2628-5}
+
+\bibitem{LP16}
+R.~Lyons and Y.~Peres,
+\emph{Probability on trees and networks},
+Cambridge Series in Statistical and Probabilistic Mathematics \textbf{42}, Cambridge University Press, 2016.
+
+\bibitem{PV81}
+G.~C.~Papanicolaou and S.~R.~S.~Varadhan,
+\emph{Boundary value problems with rapidly oscillating random coefficients},
+in: Random fields, Vol.~II (Esztergom, 1979), Colloq.\ Math.\ Soc.\ J\'anos Bolyai \textbf{27}, North-Holland, 1981, 835--873.
+
+\bibitem{Pre73}
+A.~Pr\'ekopa,
+\emph{On logarithmic concave measures and functions},
+Acta Sci.\ Math.\ (Szeged) \textbf{34} (1973), 335--343.
+
+\bibitem{SWZ26}
+F.~Schweiger, W.~Wu and O.~Zeitouni,
+\emph{Tightness of the maximum of Ginzburg--Landau fields},
+Ann.\ Probab.\ \textbf{54} (2026), 2436--2507. \url{https://doi.org/10.1214/25-AOP1808}
+
+\bibitem{SZ24}
+F.~Schweiger and O.~Zeitouni,
+\emph{The maximum of log-correlated Gaussian fields in random environment},
+Comm.\ Pure Appl.\ Math.\ \textbf{77} (2024), 2778--2859. \url{https://doi.org/10.1002/cpa.22181}
+
+\bibitem{Shm26}
+Y.~Shmalo,
+\emph{Entropic repulsion of the continuous solid-on-solid model: the hard-wall height at every wall site in dimension three and higher},
+preprint, 2026, \url{https://github.com/yspennstate/continuous-sos-hard-wall-repulsion}. Zenodo, \url{https://doi.org/10.5281/zenodo.25024760}
+
+\bibitem{Vel06}
+Y.~Velenik,
+\emph{Localization and delocalization of random interfaces},
+Probab.\ Surv.\ \textbf{3} (2006), 112--169. \url{https://doi.org/10.1214/154957806000000050}
+
+\bibitem{Vit00}
+R.~A.~Vitale,
+\emph{Some comparisons for Gaussian processes},
+Proc.\ Amer.\ Math.\ Soc.\ \textbf{128} (2000), 3043--3047. \url{https://doi.org/10.1090/S0002-9939-00-05367-3}
+
+\bibitem{WZ19}
+W.~Wu and O.~Zeitouni,
+\emph{Subsequential tightness of the maximum of two dimensional Ginzburg--Landau fields},
+Electron.\ Commun.\ Probab.\ \textbf{24} (2019), no.~19, 1--12. \url{https://doi.org/10.1214/19-ECP215}
+
+\bibitem{BrainFramework}
+\emph{Brain framework}, 2026. \url{https://github.com/yspennstate/brain-framework-public}
+
+\bibitem{MathBrainRepo}
+\emph{Math research brain: the method, with worked examples}, 2026. \url{https://github.com/yspennstate/math-brain-public}
+
+\bibitem{MathBrainPaper}
+Y.~Shmalo,
+\emph{Math Brain: shared, auditable memory for multi-agent mathematical research},
+preprint, 2026, Zenodo. \url{https://doi.org/10.5281/zenodo.24150837}
+
+\end{thebibliography}}
+
+\clearpage
+\section*{Notation}
+{\small\noindent
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.17\textwidth}>{\raggedright\arraybackslash}p{0.46\textwidth}>{\raggedright\arraybackslash}p{0.13\textwidth}>{\raggedright\arraybackslash}p{0.16\textwidth}@{}}
+\toprule
+Symbol & Meaning & Section & Definition\\
+\midrule
+$B_R$, $E(D)$ & the box $[-R,R]^2\cap\ZZ^2$; the edges that meet $D$ & \cref{sec:intro} & p.~\pageref{eq:model}\\
+$\mu_D$ & law of the free surface in $D$ & \cref{sec:intro} & \eqref{eq:model}\\
+$A_W$, $\Pp_{D,W}$, $\Ep_{D,W}$ & event $\varphi\ge0$ on $W$; law conditioned on it & \cref{sec:intro} & p.~\pageref{eq:model}\\
+$K$ & ratio of the outer box to the wall & \cref{sec:intro} & Thm.~\ref{thm:wall}\\
+$\eta$ & relative width of the buffer around the wall & \cref{sec:intro} & Thm.~\ref{thm:wall}\\
+$a_*$, $r_*$ & homogenized conductivity and resistance & \cref{sec:hom} & \eqref{eq:astar}\\
+$g$, $h_2$ & $1/(2\pi a_*)$; the height coefficient $\frac12+2g$ & \cref{sec:intro} & p.~\pageref{thm:wall}\\
+$I(t)$ & rate function of the height at one site & \cref{sec:intro} & Thm.~\ref{thm:site}\\
+$r_e$, $a_e$ & resistance and conductance of $e$ & \cref{sec:res} & \eqref{eq:mix}\\
+$\rho_G$, $\rho_D$ & law of the resistances & \cref{sec:res} & p.~\pageref{eq:mix}\\
+$\rho^{\free}_U$, $E^\circ(U)$ & law without boundary; edges inside $U$ & \cref{sec:res} & Lem.~\ref{lem:mono}\\
+$\pi$ & independent exponential variables of rate $\frac12$ & \cref{sec:res} & Lem.~\ref{lem:mono}\\
+$\Int U$ & sites with four neighbours in $U$ & \cref{sec:res} & Lem.~\ref{lem:energy}\\
+$\PP$, $\Omega$, $\tau_x$ & stationary law of the resistances, its space and shifts & \cref{sec:res} & Lem.~\ref{lem:limit}\\
+$\langle f\rangle_T$ & average of $f(\tau_xr)$ over $x\in T$ & \cref{sec:res} & p.~\pageref{lem:conc}\\
+$\bar a$, $\omega$ & threshold for marked edges; independent set that dominates them & \cref{sec:res} & p.~\pageref{eq:kappa}\\
+$\mathcal C(x)$, $\kappa(x)$ & cluster of marked edges at $x$; its radius & \cref{sec:res} & \eqref{eq:kappa}\\
+$\nabla$, $\rot$, $\dive$, $\curl$ & discrete operators & \cref{sec:hom} & p.~\pageref{sec:hom}\\
+$\Ha$, $\Hr$, $\cV$, $\cS$ & spaces of fields and of trial functions & \cref{sec:hom} & p.~\pageref{eq:lift}\\
+$F$ (field), $G$, $J$ & vector fields on $\Omega$ & \cref{sec:hom} & p.~\pageref{sec:hom}\\
+$p$, $q$ (vectors) & means of curl-free and of divergence-free fields & \cref{sec:hom} & \eqref{eq:astar}\\
+$\xi^k$ & coordinate averaged over clusters & \cref{sec:hom} & \eqref{eq:lift}\\
+$Q^a_{kl}$, $Q^r_{kl}$ & energy densities of the trial fields & \cref{sec:site} & p.~\pageref{sec:site}\\
+$\ell_n$, $r_0$, $\cG_{n,\varepsilon}(\Lambda)$ & tile side, inner radius, good event & \cref{sec:site} & p.~\pageref{lem:good}\\
+$j$, $\Jinf$ & angular current from the origin; its continuum version & \cref{sec:site} & \eqref{eq:angular}\\
+$b$ & $\frac12-2g$ & \cref{sec:block} & p.~\pageref{prop:block}\\
+$\levels$, $\Delta$ & number of levels of the tree; decrease of the exponent per level & \cref{sec:block} & \eqref{eq:param}\\
+$M$ (tree) & number of children of a square in the tree & \cref{sec:block} & \eqref{eq:metric}\\
+$M$ (cutoff) & level or radius of a truncation, chosen in each proof & \cref{sec:res,sec:hom,sec:site,sec:const,sec:clt} & first on p.~\pageref{def:cutoff}\\
+$S$, $D_0$, $\mathbf Q_n$ & wall, outer box and joint law of $(\varphi,r)$ given $A_S$ & \cref{sec:lower} & p.~\pageref{eq:cost}\\
+$m_r$, $u_n$ & conditional mean height; relative deficit & \cref{sec:lower} & p.~\pageref{prop:bulk}\\
+$\mathcal B$, $p_B$ & squares of side $m$; conditional probability of positivity on $B$ & \cref{sec:lower} & \eqref{eq:pB}\\
+$\Pjoint$, $\Ejoint$, $\mathcal M$ & law of $(\varphi,Z)$ for fixed $r$; maximum of $-Z$ on $B'$ & \cref{sec:lower} & \eqref{eq:mgood}\\
+$p_{D,e}$, $p_F$ & density at $0$ of the difference across an edge & \cref{sec:const} & Lem.~\ref{lem:density}\\
+$R^D_e(r)$ & effective resistance between the endpoints of $e$ & \cref{sec:const} & Lem.~\ref{lem:density}\\
+$Y_e$, $\rh_e$ & independent $\chi^2_1$ variables; $Y_e+\frac12$ & \cref{sec:const} & Lem.~\ref{lem:iid}\\
+$\Gamma$ & projection of the unit vector of one edge & \cref{sec:const} & \eqref{eq:cutoff}\\
+$X_R$, $\Pi$ & linear statistic at scale $R$; projection onto gradients & \cref{sec:clt} & Prop.~\ref{prop:clt}\\
+\bottomrule
+\end{tabular}}
+
+\end{document}
