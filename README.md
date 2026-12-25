@@ -1,5 +1,7 @@
 # The height of the planar continuous solid-on-solid surface above a hard wall
 
+Zenodo: [doi:10.5281/zenodo.25569181](https://doi.org/10.5281/zenodo.25569181) (all versions).
+
 Yitzchak Shmalo
 
 The continuous solid-on-solid model on Z^2 has real heights and bond energy beta |phi_x - phi_y|. Take zero
